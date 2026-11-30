@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+
+{% block title %}
+Войти в аккаунт
+{% endblock %}
+
+{% block content %}
+<div class="auth">
+    <h1>Вход</h1>
+    <p class="lead">Рады видеть вас снова</p>
+    <div class="panel">
+        <form method="post" action="#">
+            <div class="form-field">
+                <label for="id_username">Имя пользователя</label>
+                <input type="text" id="id_username" name="username" autocomplete="username" required autofocus>
+            </div>
+            <div class="form-field">
+                <label for="id_password">Пароль</label>
+                <input type="password" id="id_password" name="password" autocomplete="current-password" required>
+            </div>
+            <input type="hidden" name="next" value="">
+            <button type="submit" class="btn btn-primary">Войти</button>
+        </form>
+    </div>
+    <p class="switch">Нет аккаунта? <a href="register.html">Зарегистрироваться</a></p>
+</div>
+{% endblock %}

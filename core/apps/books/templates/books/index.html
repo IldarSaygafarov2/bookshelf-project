@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Каталог
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Каталог</h1>
+        <p class="muted">Найдено 53 книги</p>
+    </div>
+    <form class="toolbar" method="get" action="index.html">
+        <label for="sort">Сортировка</label>
+        <select id="sort" name="sort" onchange="this.form.submit()">
+            <option value="-created_at" selected>Сначала новые</option>
+            <option value="price">Сначала дешёвые</option>
+            <option value="-price">Сначала дорогие</option>
+            <option value="-avg_rating">По рейтингу</option>
+        </select>
+        <noscript><button class="btn btn-ghost btn-sm" type="submit">OK</button></noscript>
+    </form>
+</div>
+
+<div class="catalog">
+    <aside class="sidebar">
+        <h2>Категории</h2>
+        <ul>
+            <li><a href="index.html" class="active"><span>Все книги</span><span class="count">53</span></a></li>
+            <li><a href="index.html?category=russkaya-klassika"><span>Русская классика</span><span
+                        class="count">21</span></a></li>
+            <li><a href="index.html?category=zarubezhnaya-klassika"><span>Зарубежная классика</span><span
+                        class="count">12</span></a></li>
+            <li><a href="index.html?category=uzbekskaya-literatura"><span>Узбекская литература</span><span
+                        class="count">8</span></a></li>
+            <li><a href="index.html?category=poeziya"><span>Поэзия</span><span class="count">7</span></a></li>
+            <li><a href="index.html?category=dramaturgiya"><span>Драматургия</span><span class="count">5</span></a></li>
+        </ul>
+
+        <h2>Фильтры</h2>
+        <form class="filter-form" method="get" action="index.html">
+            <label>Цена, сум</label>
+            <div class="price-range">
+                <input type="number" name="price_min" placeholder="от" min="0" step="1000" aria-label="Цена от">
+                <input type="number" name="price_max" placeholder="до" min="0" step="1000" aria-label="Цена до">
+            </div>
+            <label class="check"><input type="checkbox" name="in_stock" value="1"> Только в наличии</label>
+            <button type="submit" class="btn btn-primary btn-sm">Применить</button>
+            <a href="index.html" class="btn btn-ghost btn-sm">Сбросить</a>
+        </form>
+    </aside>
+
+    <section>
+        <div class="book-grid">
+            <article class="book-card">
+                <a href="book.html" class="cover">
+                    <img src="img/covers/prestuplenie-i-nakazanie.svg" alt="Обложка: Преступление и наказание"
+                        loading="lazy">
+
+                </a>
+                <div class="body">
+                    <a href="book.html" class="title">Преступление и наказание</a>
+                    <span class="author">Ф. М. Достоевский</span>
+                    <span class="rating"><span class="stars" aria-hidden="true"><span class="stars-fill"
+                                style="width: 96%"></span></span><span class="visually-hidden">Рейтинг 4.8 из 5</span>
+                        4.8 ·
+                        24</span>
+                    <div class="meta"><span class="price">89 000 сум</span></div>
+                </div>
+            </article>
+            <article class="book-card">
+                <a href="book.html" class="cover">
+                    <img src="img/covers/anna-karenina.svg" alt="Обложка: Анна Каренина" loading="lazy">
+
+                </a>
+                <div class="body">
+                    <a href="book.html" class="title">Анна Каренина</a>
+                    <span class="author">Л. Н. Толстой</span>
+                    <span class="rating"><span class="stars" aria-hidden="true"><span class="stars-fill"
+                                style="width: 92%"></span></span><span class="visually-hidden">Рейтинг 4.6 из 5</span>
+                        4.6 ·
+                        18</span>
+                    <div class="meta"><span class="price">112 000 сум</span></div>
+                </div>
+            </article>
+            <article class="book-card">
+                <a href="book.html" class="cover">
+                    <img src="img/covers/minuvshie-dni.svg" alt="Обложка: Минувшие дни" loading="lazy">
+
+                </a>
+                <div class="body">
+                    <a href="book.html" class="title">Минувшие дни</a>
+                    <span class="author">Абдулла Кадыри</span>
+                    <span class="rating"><span class="stars" aria-hidden="true"><span class="stars-fill"
+                                style="width: 98%"></span></span><span class="visually-hidden">Рейтинг 4.9 из 5</span>
+                        4.9 ·
+                        31</span>
+                    <div class="meta"><span class="price">75 000 сум</span></div>
+                </div>
+            </article>
+            <article class="book-card">
+                <a href="book.html" class="cover">
+                    <img src="img/covers/mertvye-dushi.svg" alt="Обложка: Мёртвые души" loading="lazy">
+
+                </a>
+                <div class="body">
+                    <a href="book.html" class="title">Мёртвые души</a>
+                    <span class="author">Н. В. Гоголь</span>
+                    <span class="rating"><span class="stars" aria-hidden="true"><span class="stars-fill"
+                                style="width: 88%"></span></span><span class="visually-hidden">Рейтинг 4.4 из 5</span>
+                        4.4 ·
+                        11</span>
+                    <div class="meta"><span class="price">68 000 сум</span></div>
+                </div>
+            </article>
+            <article class="book-card">
+                <a href="book.html" class="cover">
+                    <img src="img/covers/evgeniy-onegin.svg" alt="Обложка: Евгений Онегин" loading="lazy">
+
+                </a>
+                <div class="body">
+                    <a href="book.html" class="title">Евгений Онегин</a>
+                    <span class="author">А. С. Пушкин</span>
+                    <span class="rating"><span class="stars" aria-hidden="true"><span class="stars-fill"
+                                style="width: 94%"></span></span><span class="visually-hidden">Рейтинг 4.7 из 5</span>
+                        4.7 ·
+                        27</span>
+                    <div class="meta"><span class="price">59 000 сум</span></div>
+                </div>
+            </article>
+            <article class="book-card">
+                <a href="book.html" class="cover">
+                    <img src="img/covers/gordost-i-predubezhdenie.svg" alt="Обложка: Гордость и предубеждение"
+                        loading="lazy">
+
+                </a>
+                <div class="body">
+                    <a href="book.html" class="title">Гордость и предубеждение</a>
+                    <span class="author">Джейн Остин</span>
+                    <span class="rating"><span class="stars" aria-hidden="true"><span class="stars-fill"
+                                style="width: 90%"></span></span><span class="visually-hidden">Рейтинг 4.5 из 5</span>
+                        4.5 ·
+                        15</span>
+                    <div class="meta"><span class="price">82 000 сум</span></div>
+                </div>
+            </article>
+            <article class="book-card">
+                <a href="book.html" class="cover">
+                    <img src="img/covers/vishnyovyy-sad.svg" alt="Обложка: Вишнёвый сад" loading="lazy">
+
+                </a>
+                <div class="body">
+                    <a href="book.html" class="title">Вишнёвый сад</a>
+                    <span class="author">А. П. Чехов</span>
+                    <span class="rating"><span class="stars" aria-hidden="true"><span class="stars-fill"
+                                style="width: 86%"></span></span><span class="visually-hidden">Рейтинг 4.3 из 5</span>
+                        4.3 ·
+                        9</span>
+                    <div class="meta"><span class="price">45 000 сум</span></div>
+                </div>
+            </article>
+            <article class="book-card">
+                <a href="book.html" class="cover">
+                    <img src="img/covers/ottsy-i-deti.svg" alt="Обложка: Отцы и дети" loading="lazy">
+
+                </a>
+                <div class="body">
+                    <a href="book.html" class="title">Отцы и дети</a>
+                    <span class="author">И. С. Тургенев</span>
+                    <span class="rating"><span class="stars" aria-hidden="true"><span class="stars-fill"
+                                style="width: 84%"></span></span><span class="visually-hidden">Рейтинг 4.2 из 5</span>
+                        4.2 ·
+                        8</span>
+                    <div class="meta"><span class="price">54 000 сум</span></div>
+                </div>
+            </article>
+            <article class="book-card">
+                <a href="book.html" class="cover">
+                    <img src="img/covers/graf-monte-kristo.svg" alt="Обложка: Граф Монте-Кристо" loading="lazy">
+
+                </a>
+                <div class="body">
+                    <a href="book.html" class="title">Граф Монте-Кристо</a>
+                    <span class="author">Александр Дюма</span>
+                    <span class="rating"><span class="stars" aria-hidden="true"><span class="stars-fill"
+                                style="width: 98%"></span></span><span class="visually-hidden">Рейтинг 4.9 из 5</span>
+                        4.9 ·
+                        22</span>
+                    <div class="meta"><span class="price">128 000 сум</span></div>
+                </div>
+            </article>
+            <article class="book-card">
+                <a href="book.html" class="cover">
+                    <img src="img/covers/noch-i-den.svg" alt="Обложка: Ночь и день" loading="lazy">
+                    <span class="badge badge-out">Нет в наличии</span>
+                </a>
+                <div class="body">
+                    <a href="book.html" class="title">Ночь и день</a>
+                    <span class="author">Абдулхамид Чулпан</span>
+                    <span class="rating"><span class="stars" aria-hidden="true"><span class="stars-fill"
+                                style="width: 92%"></span></span><span class="visually-hidden">Рейтинг 4.6 из 5</span>
+                        4.6 ·
+                        12</span>
+                    <div class="meta"><span class="price">71 000 сум</span></div>
+                </div>
+            </article>
+            <article class="book-card">
+                <a href="book.html" class="cover">
+                    <img src="img/covers/revizor.svg" alt="Обложка: Ревизор" loading="lazy">
+
+                </a>
+                <div class="body">
+                    <a href="book.html" class="title">Ревизор</a>
+                    <span class="author">Н. В. Гоголь</span>
+                    <span class="rating"><span class="stars" aria-hidden="true"><span class="stars-fill"
+                                style="width: 82%"></span></span><span class="visually-hidden">Рейтинг 4.1 из 5</span>
+                        4.1 ·
+                        6</span>
+                    <div class="meta"><span class="price">42 000 сум</span></div>
+                </div>
+            </article>
+            <article class="book-card">
+                <a href="book.html" class="cover">
+                    <img src="img/covers/geroy-nashego-vremeni.svg" alt="Обложка: Герой нашего времени" loading="lazy">
+
+                </a>
+                <div class="body">
+                    <a href="book.html" class="title">Герой нашего времени</a>
+                    <span class="author">М. Ю. Лермонтов</span>
+                    <span class="rating"><span class="stars" aria-hidden="true"><span class="stars-fill"
+                                style="width: 90%"></span></span><span class="visually-hidden">Рейтинг 4.5 из 5</span>
+                        4.5 ·
+                        14</span>
+                    <div class="meta"><span class="price">61 000 сум</span></div>
+                </div>
+            </article>
+        </div>
+
+        <nav aria-label="Страницы">
+            <ul class="pagination">
+                <li><span class="disabled" aria-disabled="true">←</span></li>
+                <li><span class="current" aria-current="page">1</span></li>
+                <li><a href="index.html?page=2">2</a></li>
+                <li><a href="index.html?page=3">3</a></li>
+                <li><a href="index.html?page=4">4</a></li>
+                <li><a href="index.html?page=5">5</a></li>
+                <li><a href="index.html?page=2" aria-label="Следующая">→</a></li>
+            </ul>
+        </nav>
+    </section>
+</div>
+{% endblock %}

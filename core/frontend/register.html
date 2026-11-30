@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Регистрация — BookShelf</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a href="index.html" class="logo"><span class="logo-mark">B</span>BookShelf</a>
+
+      <form class="header-search" action="index.html" method="get" role="search">
+        <label for="q" class="visually-hidden">Поиск</label>
+        <input id="q" type="search" name="q" placeholder="Название или автор">
+        <button type="submit">Найти</button>
+      </form>
+
+      <nav class="header-nav" aria-label="Основная навигация">
+        <a href="index.html" class="hide-sm">Каталог</a>
+        <a href="login.html">Войти</a>
+        <a href="register.html" class="btn btn-primary btn-sm">Регистрация</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      
+      <div class="auth">
+        <h1>Регистрация</h1>
+        <p class="lead">Отзывы, история заказов и личный кабинет</p>
+        <div class="panel">
+          <form method="post" action="#">
+            <div class="form-field has-error">
+              <label for="id_username">Имя пользователя</label>
+              <input type="text" id="id_username" name="username" value="aziz" autocomplete="username" required>
+              <ul class="errorlist"><li>Пользователь с таким именем уже существует.</li></ul>
+            </div>
+            <div class="form-field">
+              <label for="id_email">Email</label>
+              <input type="email" id="id_email" name="email" autocomplete="email" required>
+              <span class="helptext">На него придёт подтверждение заказа.</span>
+            </div>
+            <div class="form-field">
+              <label for="id_password1">Пароль</label>
+              <input type="password" id="id_password1" name="password1" autocomplete="new-password" required>
+              <span class="helptext">Не меньше 8 символов, не только цифры.</span>
+            </div>
+            <div class="form-field">
+              <label for="id_password2">Повторите пароль</label>
+              <input type="password" id="id_password2" name="password2" autocomplete="new-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Создать аккаунт</button>
+          </form>
+        </div>
+        <p class="switch">Уже есть аккаунт? <a href="login.html">Войти</a></p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>© 2026 BookShelf — учебный проект</span>
+      <span><a href="#">API: /api/docs/</a> · <a href="#">Админка</a></span>
+    </div>
+  </footer>
+</body>
+</html>
