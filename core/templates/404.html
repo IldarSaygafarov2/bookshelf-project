@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Страница не найдена
+{% endblock %}
+
+{% block content %}
+<div class="center-box">
+    <div class="big">404</div>
+    <h1>Страница не найдена</h1>
+    <p class="muted">Возможно, книгу убрали из каталога или в ссылке опечатка.</p>
+    <div class="form-actions">
+        <a href="{% url 'books:home-page' %}" class="btn btn-primary">В каталог</a>
+    </div>
+</div>
+{% endblock %}

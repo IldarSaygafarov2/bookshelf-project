@@ -7,6 +7,7 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('core.apps.books.urls')),
+    path('users/', include('core.apps.users.urls'))
 ]
 
 

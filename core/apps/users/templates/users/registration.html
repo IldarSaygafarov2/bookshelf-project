@@ -35,6 +35,6 @@
             <button type="submit" class="btn btn-primary">Создать аккаунт</button>
         </form>
     </div>
-    <p class="switch">Уже есть аккаунт? <a href="login.html">Войти</a></p>
+    <p class="switch">Уже есть аккаунт? <a href="{% url 'users:login-page' %}">Войти</a></p>
 </div>
 {% endblock %}
