@@ -1,10 +1,12 @@
 {% extends 'base.html' %}
+{% load books_tags %}
 
 {% block title %}
 Каталог
 {% endblock %}
 
 {% block content %}
+{% get_categories as categories %}
 <div class="page-head">
     <div>
         <h1>Каталог</h1>
@@ -26,15 +28,12 @@
     <aside class="sidebar">
         <h2>Категории</h2>
         <ul>
-            <li><a href="index.html" class="active"><span>Все книги</span><span class="count">53</span></a></li>
-            <li><a href="index.html?category=russkaya-klassika"><span>Русская классика</span><span
-                        class="count">21</span></a></li>
-            <li><a href="index.html?category=zarubezhnaya-klassika"><span>Зарубежная классика</span><span
-                        class="count">12</span></a></li>
-            <li><a href="index.html?category=uzbekskaya-literatura"><span>Узбекская литература</span><span
-                        class="count">8</span></a></li>
-            <li><a href="index.html?category=poeziya"><span>Поэзия</span><span class="count">7</span></a></li>
-            <li><a href="index.html?category=dramaturgiya"><span>Драматургия</span><span class="count">5</span></a></li>
+            <li><a href="{% url 'books:home-page' %}" class="active"><span>Все книги</span><span
+                        class="count">{{total_books|default:'0'}}</span></a></li>
+            {% for category in categories %}
+            <li><a href="{% url 'books:home-page' %}?category={{ category.slug }}"><span>{{ category.name }}</span><span
+                        class="count">{{category.total_books}}</span></a></li>
+            {% endfor %}
         </ul>
 
         <h2>Фильтры</h2>
@@ -46,7 +45,7 @@
             </div>
             <label class="check"><input type="checkbox" name="in_stock" value="1"> Только в наличии</label>
             <button type="submit" class="btn btn-primary btn-sm">Применить</button>
-            <a href="index.html" class="btn btn-ghost btn-sm">Сбросить</a>
+            <a href="{% url 'books:home-page' %}" class="btn btn-ghost btn-sm">Сбросить</a>
         </form>
     </aside>
 
