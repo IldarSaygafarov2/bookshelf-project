@@ -7,3 +7,8 @@ class User(AbstractUser):
                              verbose_name='Номер телефона')
     avatar = models.ImageField(
         verbose_name='Фото пользователя', upload_to='users/avatars/%Y/%m/%d', null=True, blank=True)
+
+    def get_avatar(self):
+        if not self.avatar:
+            return '/static/img/avatar-placeholder.svg'
+        return self.avatar.url

@@ -1,6 +1,7 @@
 from django.db import models
 from core.apps.common.models import BaseModel
 from django.contrib.auth import get_user_model
+from django.urls import reverse
 
 
 User = get_user_model()
@@ -34,6 +35,14 @@ class Book(BaseModel):
                               upload_to='books/covers/', null=True, blank=True)
     is_active = models.BooleanField(verbose_name='Активна?', default=True)
 
+    def get_absolute_url(self):
+        return reverse('books:book-detail', kwargs={'slug': self.slug})
+
+    def get_cover(self):
+        if not self.cover:
+            return 'https://voltekgroup.com/wp-content/uploads/2026/08/not-image.png'
+        return self.cover.url
+
     def __str__(self):
         return self.name
 
@@ -49,4 +58,29 @@ class Book(BaseModel):
                 name='stock_gt_0',
                 condition=models.Q(stock__gt=0)
             )
+        ]
+
+
+class Review(BaseModel):
+    user = models.ForeignKey(User, on_delete=models.CASCADE,
+                             related_name='reviews', verbose_name='Пользователь')
+    book = models.ForeignKey(
+        Book, on_delete=models.CASCADE, related_name='reviews', verbose_name='Книга')
+    text = models.TextField(verbose_name='Текст')
+    rating = models.IntegerField(default=0,  verbose_name='Рейтинг')
+
+    def __str__(self):
+        return f'{self.user}: {self.book}: {self.rating}'
+
+    class Meta:
+        unique_together = ['user', 'book']
+        verbose_name = 'Отзыв'
+        verbose_name_plural = 'Отзывы'
+        constraints = [
+            models.CheckConstraint(
+                name='rating_gt_0', condition=models.Q(rating__gt=0)
+            ),
+            models.CheckConstraint(
+                name='rating_lte_5', condition=models.Q(rating__lte=5)
+            ),
         ]

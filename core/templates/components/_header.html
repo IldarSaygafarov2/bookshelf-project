@@ -1,33 +1,57 @@
-{% load static %}
+{% load static i18n %}
+
+{% get_current_language as current_lang %}
 
 <header class="site-header">
     <div class="container">
         <a href="{% url 'books:home-page' %}" class="logo"><span class="logo-mark">B</span>BookShelf</a>
 
         <form class="header-search" action="{% url 'books:home-page' %}" method="get" role="search">
-            <label for="q" class="visually-hidden">Поиск</label>
+            <label for="q" class="visually-hidden">{% trans 'Поиск' %}</label>
             <input id="q" type="search" name="q" placeholder="Название или автор">
-            <button type="submit">Найти</button>
+            <button type="submit">{% trans 'Найти' %}</button>
         </form>
 
         <nav class="header-nav" aria-label="Основная навигация">
-            <a href="{% url 'books:home-page' %}" class="hide-sm">Каталог</a>
+            <a href="{% url 'books:home-page' %}" class="hide-sm">{% trans 'Каталог' %}</a>
 
             {% if user.is_authenticated %}
-            <a href="#" class="cart-link" title="Корзина (оформляется через API)">Корзина <span
-                    class="cart-count">3</span></a>
-            <a href="profile.html" class="user-chip">
-                <img src="{% static 'img/avatar-placeholder.svg' %}" alt=""> <span class="hide-sm">Азиз</span>
-            </a>
+                <a href="#" class="cart-link" title="Корзина (оформляется через API)">{% trans 'Корзина' %} <span
+                        class="cart-count">3</span></a>
+                <a href="{% url 'users:profile-page' %}" class="user-chip">
+                    <img src="{{ user.get_avatar }}" alt="{{ request.user.username }}">
+                    <span class="hide-sm">
+                    {% if user.first_name %}
+                        {{ user.first_name }}
+                    {% else %}
+                        {{ user.username }}
+                    {% endif %}
+                </span>
+                </a>
             {% endif %}
 
             {% if not user.is_authenticated %}
-            <a href="{% url 'users:login-page' %}" class="btn-link">Войти</a>
+                <a href="{% url 'users:login-page' %}" class="btn-link">{% trans 'Войти' %}</a>
             {% else %}
-            <form method="post" action="#">
-                <button type="submit" class="btn-link">Выйти</button>
-            </form>
+                <form method="post" action="#">
+                    <button type="submit" class="btn-link">{% trans 'Выйти' %}</button>
+                </form>
             {% endif %}
+            <form action="{% url 'set_language' %}" method="post">{% csrf_token %}
+                <input name="next" type="hidden" value="{{ redirect_to }}">
+                <select name="language" class="languages" onchange="this.form.submit()">
+                    {% get_current_language as LANGUAGE_CODE %}
+                    {% get_available_languages as LANGUAGES %}
+                    {% get_language_info_list for LANGUAGES as languages %}
+                    {% for language in languages %}
+                        <option value="{{ language.code }}" {% if language.code == LANGUAGE_CODE %}
+                                selected{% endif %}>
+                            {{ language.code|upper }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <input type="submit" value="Go" style="display: none;">
+            </form>
         </nav>
     </div>
 </header>

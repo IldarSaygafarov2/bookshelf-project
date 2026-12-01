@@ -1,7 +1,9 @@
-{% load static %}
+{% load static i18n %}
+
+{% get_current_language as current_lang %}
 
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{current_lang}}">
 
 <head>
     <meta charset="utf-8">
