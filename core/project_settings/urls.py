@@ -15,6 +15,7 @@ urlpatterns = [
 urlpatterns += i18n_patterns(
     path('', include('core.apps.books.urls')),
     path('users/', include('core.apps.users.urls')),
+    path('cart/', include('core.apps.cart.urls')),
 )
 
 if settings.DEBUG:

@@ -25,6 +25,7 @@ INSTALLED_APPS = [
 
     'core.apps.users',
     'core.apps.books',
+    'core.apps.cart'
 ]
 
 MIDDLEWARE = [
@@ -39,7 +40,7 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = 'core.project_settings.urls'
-
+print(BASE_DIR)
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -52,6 +53,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'core.apps.cart.context_processors.get_cart_total'
             ],
         },
     },

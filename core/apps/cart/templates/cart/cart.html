@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}
+    {% trans 'Корзина' %}
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        {#        <ul class="messages">#}
+        {#            <li class="message success">«Евгений Онегин» добавлен в корзину.</li>#}
+        {#        </ul>#}
+
+        <nav class="breadcrumbs" aria-label="{% trans 'Навигация' %}">
+            <a href="{% url 'books:home-page' %}">{% trans 'Каталог' %}</a><span aria-hidden="true">/</span>
+            <span>{% trans 'Корзина' %}</span>
+        </nav>
+
+        <div class="page-head" style="margin-top: 0;">
+            <div>
+                <h1>{% trans 'Корзина' %}</h1>
+                <p class="muted">{{ cart_items.count }} книги</p>
+            </div>
+        </div>
+
+        <div class="cart-layout">
+            <section class="panel" aria-label="Товары в корзине">
+                <ul class="cart-list">
+                    {% for cart_item in cart_items %}
+                        <li class="cart-item">
+                            <a href="{{ cart_item.book.get_absolute_url }}" class="cart-cover">
+                                <img src="{{ cart_item.book.get_cover }}"
+                                     alt="{% trans 'Обложка' %}: {{ cart_item.book.name }}"></a>
+                            <div class="cart-info">
+                                <a href="{{ cart_item.book.get_absolute_url }}"
+                                   class="title">{{ cart_item.book.name }}</a>
+                                <span class="author">{{ cart_item.book.author }}</span>
+                                <span class="unit-price">{{ cart_item.book.price }} сум за шт.</span>
+                            </div>
+                            <form method="post" action="{% url 'cart:update-cart' cart_item.id %}" class="qty"
+                                  aria-label="Количество">
+                                {% csrf_token %}
+                                <button
+                                        type="submit"
+                                        name="quantity"
+                                        value="{{ cart_item.quantity|add:'-1' }}" aria-label="{% trans 'Уменьшить' %}"
+                                        {% if cart_item.quantity <= 1 %}disabled{% endif %}>−
+                                </button>
+                                <output>{{ cart_item.quantity }}</output>
+                                <button type="submit" name="quantity" value="{{ cart_item.quantity|add:'1' }}"
+                                        aria-label="{% trans 'Увеличить' %}"
+                                        {% if cart_item.quantity >= cart_item.book.stock %}disabled{% endif %}>+
+                                </button>
+                            </form>
+                            <div class="line-total price">{{ cart_item.get_total_price }} сум</div>
+                            <form method="post" action="{% url 'cart:update-cart' cart_item.id %}" class="cart-remove">
+                                {% csrf_token %}
+                                <button type="submit" name="quantity" value="0" class="remove-btn"
+                                        title="{% trans 'Удалить из корзины' %}"
+                                        aria-label="Удалить «{{ cart_item.book.name }}">×
+                                </button>
+                            </form>
+                        </li>
+                    {% empty %}
+                        <h2>{% trans 'Корзина пуста' %}</h2>
+                    {% endfor %}
+                </ul>
+
+                <div class="cart-footer">
+                    <a href="{% url 'books:home-page' %}">← {% trans 'Продолжить покупки' %}</a>
+                    {% if cart_items %}
+                        <form method="post" action="{% url 'cart:clear-cart' %}">
+                        {% csrf_token %}
+                            <button type="submit" class="btn-link danger">{% trans 'Очистить корзину' %}</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </section>
+
+            <aside class="panel summary" aria-label="Итого">
+                <h2>{% trans 'Ваш заказ' %}</h2>
+                <dl class="summary-rows">
+                    <div>
+                        <dt>
+                            {% blocktrans with cart_total=cart_items.count %}
+                                Товары ({{ cart_total }} шт.)
+                            {% endblocktrans %}
+                        </dt>
+                        <dd>{{ request.user.cart.total_price }} сум</dd>
+                    </div>
+                    <div>
+                        <dt>{% trans 'Доставка' %}</dt>
+                        {% if user.cart.total_price > 200000 %}
+                            <dd class="free">{% trans 'Бесплатно' %}</dd>
+                        {% else %}
+                            <dd>{% trans 'Зависит от способа доставки' %}</dd>
+                        {% endif %}
+                    </div>
+                    <div class="total">
+                        <dt>{% trans 'Итого' %}</dt>
+                        <dd>{{ user.cart.total_price }} сум</dd>
+                    </div>
+                </dl>
+                {% if user.cart.total_price > 200000 %}
+                    <p class="summary-note">{% trans 'Бесплатная доставка по Ташкенту при заказе от 200 000 сум.' %}</p>
+                {% endif %}
+                <a href="{% url 'cart:checkout-page' %}" class="btn btn-primary">{% trans 'Оформить заказ' %}</a>
+                <p class="summary-hint">{% trans 'Способ доставки и оплаты выберете на следующем шаге.' %}</p>
+            </aside>
+        </div>
+    </div>
+{% endblock %}

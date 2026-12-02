@@ -33,7 +33,7 @@
         <div>
             <section id="edit" class="panel">
                 <h2>{% trans 'Редактировать профиль' %}</h2>
-                <form method="post"  enctype="multipart/form-data">
+                <form method="post" enctype="multipart/form-data">
                     {% csrf_token %}
                     <div class="form-field">
                         <label for="id_avatar">{% trans 'Аватар' %}</label>
@@ -94,58 +94,31 @@
                         </tr>
                         </thead>
                         <tbody>
-                        <tr>
-                            <td><strong>№1042</strong><br><span class="muted">20 ноября 2026</span></td>
-                            <td>
-                                <ul class="order-items">
-                                    <li>Минувшие дни × 1</li>
-                                    <li>Евгений Онегин × 2</li>
-                                </ul>
-                            </td>
-                            <td><span class="badge badge-new">Новый</span></td>
-                            <td class="num">193 000 сум</td>
-                        </tr>
-                        <tr>
-                            <td><strong>№1031</strong><br><span class="muted">12 ноября 2026</span></td>
-                            <td>
-                                <ul class="order-items">
-                                    <li>Граф Монте-Кристо × 1</li>
-                                </ul>
-                            </td>
-                            <td><span class="badge badge-shipped">Отправлен</span></td>
-                            <td class="num">128 000 сум</td>
-                        </tr>
-                        <tr>
-                            <td><strong>№1018</strong><br><span class="muted">30 октября 2026</span></td>
-                            <td>
-                                <ul class="order-items">
-                                    <li>Анна Каренина × 1</li>
-                                    <li>Ревизор × 1</li>
-                                </ul>
-                            </td>
-                            <td><span class="badge badge-delivered">Доставлен</span></td>
-                            <td class="num">154 000 сум</td>
-                        </tr>
-                        <tr>
-                            <td><strong>№1009</strong><br><span class="muted">22 октября 2026</span></td>
-                            <td>
-                                <ul class="order-items">
-                                    <li>Отцы и дети × 1</li>
-                                </ul>
-                            </td>
-                            <td><span class="badge badge-cancelled">Отменён</span></td>
-                            <td class="num">54 000 сум</td>
-                        </tr>
-                        <tr>
-                            <td><strong>№1003</strong><br><span class="muted">15 октября 2026</span></td>
-                            <td>
-                                <ul class="order-items">
-                                    <li>Мёртвые души × 1</li>
-                                </ul>
-                            </td>
-                            <td><span class="badge badge-paid">Оплачен</span></td>
-                            <td class="num">68 000 сум</td>
-                        </tr>
+                        {% for order in user.orders.all %}
+                            <tr>
+                            {% comment %}20 ноября 2026{% endcomment %}
+                                <td><strong>№{{ order.id }}</strong><br><span class="muted">{{ order.created_at|date:"d M Y" }}</span></td>
+                                <td>
+                                    <ul class="order-items">
+                                        {% for order_item in order.order_items.all %}
+                                            <li>{{ order_item.book.name }} × {{ order_item.quantity }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </td>
+                                <td><span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span>
+                                </td>
+                                {% if order.status == "new" %}
+                                    {% comment %}{% endcomment %}
+                                    <form method="post" action="{% url 'cart:order_cancel' order.pk %}"
+                                          style="margin-top: 6px;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-link" style="font-size: .875rem;">{% trans 'Отменить' %}
+                                        </button>
+                                    </form>
+                                {% endif %}
+                                <td class="num">{{ order.total }} сум</td>
+                            </tr>
+                        {% endfor %}
                         </tbody>
                     </table>
                 </div>

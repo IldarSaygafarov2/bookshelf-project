@@ -10,7 +10,7 @@
     <div class="page-head">
         <div>
             <h1>{% trans 'Каталог' %}</h1>
-            <p class="muted">Найдено {{ books.count }} книги</p>
+            <p class="muted">{% blocktrans with books_total=total_books %}Найдено {{ books_total }} книги{% endblocktrans %}</p>
         </div>
         <form class="toolbar" method="get" action="index.html">
             <label for="sort">{% trans 'Сортировка' %}</label>

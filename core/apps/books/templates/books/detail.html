@@ -40,6 +40,9 @@
                 <span class="price">{% blocktrans with price=book.price %}{{ price }} сум{% endblocktrans %}</span>
                 <span class="stock-ok">{% blocktrans with stock=book.stock %}В наличии: {{ stock }}
                     шт.{% endblocktrans %}</span>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'cart:add-to-cart' book.id %}" style="margin-left: auto">{% trans 'В корзину' %}</a>
+                {% endif %}
                 {#            <p class="hint">Корзина и заказы работают через REST API: <code>POST /api/cart/items/</code></p>#}
             </div>
 
@@ -84,36 +87,35 @@
         <aside>
             <div class="panel">
                 <h3>{% trans 'Оставить отзыв' %}</h3>
-                {% if user.is_authenticated and not is_reviewd_by_user %}
-                    <form method="post" action="{% url 'books:make-review' book.slug %}">
-                        {% csrf_token %}
-                        <div class="form-field">
-                            <label>{% trans 'Оценка' %}</label>
-                            <fieldset class="star-input">
-                                <legend class="visually-hidden">{% trans 'Оценка' %}</legend>
-                                <input type="radio" id="rating-5" name="rating" value="5" required>
-                                <label for="rating-5" title="5 из 5">★</label>
-                                <input type="radio" id="rating-4" name="rating" value="4" required>
-                                <label for="rating-4" title="4 из 5">★</label>
-                                <input type="radio" id="rating-3" name="rating" value="3" required>
-                                <label for="rating-3" title="3 из 5">★</label>
-                                <input type="radio" id="rating-2" name="rating" value="2" required>
-                                <label for="rating-2" title="2 из 5">★</label>
-                                <input type="radio" id="rating-1" name="rating" value="1" required>
-                                <label for="rating-1" title="1 из 5">★</label>
-                            </fieldset>
-                        </div>
-                        <div class="form-field">
-                            <label for="id_text">{% trans 'Текст отзыва' %}</label>
-                            <textarea id="id_text" name="text" maxlength="2000" required
-                                      placeholder="{% trans 'Что понравилось, что нет?' %}"></textarea>
-                        </div>
-                        <button type="submit" class="btn btn-primary">{% trans 'Отправить' %}</button>
-                    </form>
+                {% if not is_reviewd_by_user %}
+                    {% if user.is_authenticated %}
+                        <form method="post" action="{% url 'books:make-review' book.slug %}">
+                            {% csrf_token %}
+                            <div class="form-field">
+                                <label>{% trans 'Оценка' %}</label>
+                                <fieldset class="star-input">
+                                    <legend class="visually-hidden">{% trans 'Оценка' %}</legend>
+                                    {% for i in 5|range_item %}
+                                        <input type="radio" id="rating-{{ i }}" name="rating" value="{{ i }}" required
+                                               {% if review.rating == i %}checked{% endif %}>
+                                        <label for="rating-{{ i }}" title="{{ i }} из 5">★</label>
+                                    {% endfor %}
+                                </fieldset>
+                            </div>
+                            <div class="form-field">
+                                <label for="id_text">{% trans 'Текст отзыва' %}</label>
+                                <textarea id="id_text" name="text" maxlength="2000" required
+                                          placeholder="{% trans 'Что понравилось, что нет?' %}"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">{% trans 'Отправить' %}</button>
+                        </form>
+                    {% else %}
+                        <p>{% trans 'Только авторизованные пользователи могут оставлять отзыв.' %}
+                            <a href="{% url 'users:login-page' %}">{% trans 'Войти' %}</a>
+                        </p>
+                    {% endif %}
                 {% else %}
-                    <p>{% trans 'Только авторизованные пользователи могут оставлять отзыв.' %}
-                        <a href="{% url 'users:login-page' %}">{% trans 'Войти' %}</a>
-                    </p>
+                    {% trans 'Спасибо за оставленный отзыв' %}
                 {% endif %}
             </div>
         </aside>
