@@ -1,112 +1,99 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
 
 {% block title %}
-Профиль
+    {% trans 'Профиль' %}
 {% endblock %}
 
 {% block content %}
-<ul class="messages">
-    <li class="message success">Профиль сохранён.</li>
-</ul>
-<div class="profile">
-    <aside class="panel profile-card">
-        <img src="img/avatar-placeholder.svg" alt="Аватар">
-        <div class="name">Азиз Каримов</div>
-        <div class="muted">@aziz</div>
-        <dl>
-            <dt>Email</dt>
-            <dd>aziz@example.com</dd>
-            <dt>Телефон</dt>
-            <dd>+998 90 123-45-67</dd>
-            <dt>С нами с</dt>
-            <dd>октября 2026</dd>
-        </dl>
-        <ul class="profile-nav">
-            <li><a href="#edit" class="active">Профиль</a></li>
-            <li><a href="#reviews">Мои отзывы</a></li>
-            <li><a href="#orders">Мои заказы</a></li>
-        </ul>
-    </aside>
-
-    <div>
-        <section id="edit" class="panel">
-            <h2>Редактировать профиль</h2>
-            <form method="post" action="#" enctype="multipart/form-data">
-                <div class="form-field">
-                    <label for="id_avatar">Аватар</label>
-                    <div class="avatar-field">
-                        <img src="img/avatar-placeholder.svg" alt="">
-                        <input type="file" id="id_avatar" name="avatar" accept="image/*">
-                    </div>
-                </div>
-                <div class="form-grid">
-                    <div class="form-field">
-                        <label for="id_first_name">Имя</label>
-                        <input type="text" id="id_first_name" name="first_name" value="Азиз">
-                    </div>
-                    <div class="form-field">
-                        <label for="id_last_name">Фамилия</label>
-                        <input type="text" id="id_last_name" name="last_name" value="Каримов">
-                    </div>
-                    <div class="form-field">
-                        <label for="id_email">Email</label>
-                        <input type="email" id="id_email" name="email" value="aziz@example.com">
-                    </div>
-                    <div class="form-field">
-                        <label for="id_phone">Телефон</label>
-                        <input type="tel" id="id_phone" name="phone" value="+998 90 123-45-67">
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-primary">Сохранить</button>
-            </form>
-        </section>
-
-        <section id="reviews" class="panel">
-            <h2>Мои отзывы</h2>
-            <ul class="my-reviews">
-                <li>
-                    <div class="top">
-                        <a href="book.html"><strong>Минувшие дни</strong></a>
-                        <span class="stars" aria-hidden="true"><span class="stars-fill"
-                                style="width: 100%"></span></span><span class="visually-hidden">Рейтинг 5 из 5</span>
-                        <span class="muted">19 ноября 2026</span>
-                    </div>
-                    <p>Лучший исторический роман, который я читал на узбекском. Отличное издание.</p>
-                    <div class="review-actions">
-                        <a href="review_form.html">Изменить</a>
-                        <a href="review_confirm_delete.html">Удалить</a>
-                    </div>
-                </li>
-                <li>
-                    <div class="top">
-                        <a href="book.html"><strong>Ревизор</strong></a>
-                        <span class="stars" aria-hidden="true"><span class="stars-fill"
-                                style="width: 80%"></span></span><span class="visually-hidden">Рейтинг 4 из 5</span>
-                        <span class="muted">3 ноября 2026</span>
-                    </div>
-                    <p>Смешно и актуально. Шрифт мелковат, но в целом доволен.</p>
-                    <div class="review-actions">
-                        <a href="review_form.html">Изменить</a>
-                        <a href="review_confirm_delete.html">Удалить</a>
-                    </div>
-                </li>
+    <ul class="messages">
+        <li class="message success">{% trans 'Профиль сохранён.' %}</li>
+    </ul>
+    <div class="profile">
+        <aside class="panel profile-card">
+            <img src="{{ user.get_avatar }}" alt="{% trans 'Аватар' %}">
+            <div class="name">{% if user.get_full_name %}{{ user.get_full_name }}{% else %}-{% endif %}</div>
+            <div class="muted">@{{ user.username }}</div>
+            <dl>
+                <dt>Email</dt>
+                <dd>{{ user.email }}</dd>
+                <dt>{% trans 'Телефон' %}</dt>
+                <dd>{% if user.phone %}{{ user.phone }}{% else %}-{% endif %}</dd>
+                <dt>{% trans 'С нами с' %}</dt>
+                <dd>{{ user.date_joined|date:"M Y" }}</dd>
+            </dl>
+            <ul class="profile-nav">
+                <li><a href="#edit" class="active">{% trans 'Профиль' %}</a></li>
+                <li><a href="#reviews">{% trans 'Мои отзывы' %}</a></li>
+                <li><a href="#orders">{% trans 'Мои заказы' %}</a></li>
             </ul>
-        </section>
+        </aside>
 
-        <section id="orders" class="panel">
-            <h2>Мои заказы</h2>
-            <div class="table-wrap">
-                <table>
-                    <thead>
+        <div>
+            <section id="edit" class="panel">
+                <h2>{% trans 'Редактировать профиль' %}</h2>
+                <form method="post"  enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="form-field">
+                        <label for="id_avatar">{% trans 'Аватар' %}</label>
+                        <div class="avatar-field">
+                            <img src="{{ user.get_avatar }}" alt="">
+                            {{ form.avatar }}
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        {% for field in form %}
+                            {% if not field.name == 'avatar' %}
+                                <div class="form-field">
+                                    {{ field.label_tag }}
+                                    {{ field }}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="btn btn-primary">{% trans 'Сохранить' %}</button>
+                </form>
+            </section>
+
+            <section id="reviews" class="panel">
+                <h2>{% trans 'Мои отзывы' %}</h2>
+                <ul class="my-reviews">
+                    {% for review in user.reviews.all %}
+                        <li>
+                            <div class="top">
+                                <a href="{{ review.book.get_absolute_url }}"><strong>{{ review.book.name }}</strong></a>
+                                <span class="stars" aria-hidden="true">
+                                    <span class="stars-fill" style="width: 100%"></span>
+                                </span>
+                                <span class="visually-hidden">Рейтинг {{ review.rating }} из 5</span>
+                                <span class="muted">{{ review.created_at|date:"d M Y" }}</span> {% comment %}19 ноября 2026{% endcomment %}
+                            </div>
+                            <p>{{ review.text }}</p>
+                            <div class="review-actions">
+                                <a href="{% url 'books:edit-review' slug=review.book.slug review_id=review.id %}">{% trans 'Изменить' %}</a>
+                                <a href="review_confirm_delete.html">{% trans 'Удалить' %}</a>
+                            </div>
+                        </li>
+                    {% empty %}
+                        <h5>{% trans 'Нет отзывов' %}</h5>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            <section id="orders" class="panel">
+                <h2>{% trans 'Мои заказы' %}</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
                         <tr>
-                            <th>Заказ</th>
-                            <th>Состав</th>
-                            <th>Статус</th>
-                            <th class="num">Сумма</th>
+                            <th>{% trans 'Заказ' %}</th>
+                            <th>{% trans 'Состав' %}</th>
+                            <th>{% trans 'Статус' %}</th>
+                            <th class="num">{% trans 'Сумма' %}</th>
                         </tr>
-                    </thead>
-                    <tbody>
+                        </thead>
+                        <tbody>
                         <tr>
                             <td><strong>№1042</strong><br><span class="muted">20 ноября 2026</span></td>
                             <td>
@@ -159,10 +146,10 @@
                             <td><span class="badge badge-paid">Оплачен</span></td>
                             <td class="num">68 000 сум</td>
                         </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
     </div>
-</div>
 {% endblock %}

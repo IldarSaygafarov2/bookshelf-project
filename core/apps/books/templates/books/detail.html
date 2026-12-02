@@ -2,103 +2,110 @@
 {% load i18n %}
 
 {% block title %}
-{% endblock %}
+{% endblock %}v
+
 
 
 {% block content %}
-<nav class="breadcrumbs" aria-label="{% trans 'Навигация' %}">
-    <a href="{% url 'books:home-page' %}">{% trans 'Каталог' %}</a><span aria-hidden="true">/</span>
-    <a href="{% url 'books:home-page' %}?category={{ book.category.slug }}">{{ book.category }}</a><span
-        aria-hidden="true">/</span>
-    <span>{{ book.name }}</span>
-</nav>
+    <nav class="breadcrumbs" aria-label="{% trans 'Навигация' %}">
+        <a href="{% url 'books:home-page' %}">{% trans 'Каталог' %}</a><span aria-hidden="true">/</span>
+        <a href="{% url 'books:home-page' %}?category={{ book.category.slug }}">{{ book.category }}</a><span
+            aria-hidden="true">/</span>
+        <span>{{ book.name }}</span>
+    </nav>
 
-<article class="book-detail">
-    <div class="cover">
-        <img src="{{ book.get_cover }}" alt="{% trans 'Обложка' %}: {{ book.name }}">
-    </div>
-    <div>
-        <h1>{{ book.name }}</h1>
-        <p class="author">{{ book.author }}</p>
-        <div class="facts">
+    <article class="book-detail">
+        <div class="cover">
+            <img src="{{ book.get_cover }}" alt="{% trans 'Обложка' %}: {{ book.name }}">
+        </div>
+        <div>
+            <h1>{{ book.name }}</h1>
+            <p class="author">{{ book.author }}</p>
+            <div class="facts">
             <span class="rating"><span class="stars" aria-hidden="true"><span class="stars-fill"
-                        style="width: 96%"></span></span><span class="visually-hidden">Рейтинг 4.8 из 5</span>
+                                                                              style="width: 96%"></span></span><span
+                    class="visually-hidden">Рейтинг 4.8 из 5</span>
                 <strong>4.8</strong> · {{ book.reviews.count }} отзывов</span>
-            <span>{% trans 'Категория' %}: <a href="{% url 'books:home-page' %}?category={{ book.category.slug }}">
+                <span>{% trans 'Категория' %}: <a href="{% url 'books:home-page' %}?category={{ book.category.slug }}">
                     {{ book.category }}</a></span>
-        </div>
+            </div>
 
-        <div class="buy-box">
-            <span class="price">{{ book.price }} сум</span>
-            <span class="stock-ok">В наличии: {{ book.stock }} шт.</span>
-{#            <p class="hint">Корзина и заказы работают через REST API: <code>POST /api/cart/items/</code></p>#}
-        </div>
+            <div class="buy-box">
+                <span class="price">{{ book.price }} сум</span>
+                <span class="stock-ok">В наличии: {{ book.stock }} шт.</span>
+                {#            <p class="hint">Корзина и заказы работают через REST API: <code>POST /api/cart/items/</code></p>#}
+            </div>
 
-        <div class="description">
-            {{ book.description }}
+            <div class="description">
+                {{ book.description }}
+            </div>
         </div>
-    </div>
-</article>
+    </article>
 
-<div class="reviews">
-    <section>
-        <h2>{% trans 'Отзывы' %} ({{book.reviews.count}})</h2>
-        <ul class="review-list">
-            {% for review in book.reviews.all %}
-            <li class="review">
-                <div class="review-head">
-                    <img src="{{ review.user.get_avatar }}" alt="{{ review.user.first_name }}">
-                    <div>
-                        <div class="who">{{ review.user.first_name }}</div>
-                        <time datetime="{{ review.created_at|date:'Y-m-d' }}">
-                            {{ review.created_at|date:"d M Y" }}</time> <!-- 18 ноября 2026 -->
-                    </div>
-                    <span class="stars" aria-hidden="true">
+    <div class="reviews">
+        <section>
+            <h2>{% trans 'Отзывы' %} ({{ book.reviews.count }})</h2>
+            <ul class="review-list">
+                {% for review in book.reviews.all %}
+                    <li class="review">
+                        <div class="review-head">
+                            <img src="{{ review.user.get_avatar }}" alt="{{ review.user.first_name }}">
+                            <div>
+                                <div class="who">{{ review.user.first_name }}</div>
+                                <time datetime="{{ review.created_at|date:'Y-m-d' }}">
+                                    {{ review.created_at|date:"d M Y" }}</time> <!-- 18 ноября 2026 -->
+                            </div>
+                            <span class="stars" aria-hidden="true">
                         <span class="stars-fill" style="width: 100%"></span>
                     </span>
-                    <span class="visually-hidden">Рейтинг {{review.rating}} из 5</span>
-                </div>
-                <p>{{ review.text }}</p>
-            </li>
-            {% endfor %}
-        </ul>
-    </section>
+                            <span class="visually-hidden">Рейтинг {{ review.rating }} из 5</span>
+                        </div>
+                        <p>{{ review.text }}</p>
+                        <br>
+                        {% if review.user == request.user %}
+                            <a href="{% url 'books:edit-review' slug=book.slug review_id=review.id %}">Редактировать</a>
+                            <a href="">Удалить</a>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
 
-    <aside>
-        <div class="panel">
-            <h3>{% trans 'Оставить отзыв' %}</h3>
-            {% if user.is_authenticated %}
-            <form method="post" action="{% url 'books:make-review' book.slug %}">
-                {% csrf_token %}
-                <div class="form-field">
-                    <label>{% trans 'Оценка' %}</label>
-                    <fieldset class="star-input">
-                        <legend class="visually-hidden">{% trans 'Оценка' %}</legend>
-                        <input type="radio" id="rating-5" name="rating" value="5" required>
-                        <label for="rating-5" title="5 из 5">★</label>
-                        <input type="radio" id="rating-4" name="rating" value="4" required>
-                        <label for="rating-4" title="4 из 5">★</label>
-                        <input type="radio" id="rating-3" name="rating" value="3" required>
-                        <label for="rating-3" title="3 из 5">★</label>
-                        <input type="radio" id="rating-2" name="rating" value="2" required>
-                        <label for="rating-2" title="2 из 5">★</label>
-                        <input type="radio" id="rating-1" name="rating" value="1" required>
-                        <label for="rating-1" title="1 из 5">★</label>
-                    </fieldset>
-                </div>
-                <div class="form-field">
-                    <label for="id_text">{% trans 'Текст отзыва' %}</label>
-                    <textarea id="id_text" name="text" maxlength="2000" required
-                        placeholder="{% trans 'Что понравилось, что нет?' %}"></textarea>
-                </div>
-                <button type="submit" class="btn btn-primary">{% trans 'Отправить' %}</button>
-            </form>
-            {% else %}
-            <p>{% trans 'Только авторизованные пользователи могут оставлять отзыв.' %}
-                <a href="{% url 'users:login-page' %}">{% trans 'Войти' %}</a>
-            </p>
-            {% endif %}
-        </div>
-    </aside>
-</div>
+        <aside>
+            <div class="panel">
+                <h3>{% trans 'Оставить отзыв' %}</h3>
+                {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'books:make-review' book.slug %}">
+                        {% csrf_token %}
+                        <div class="form-field">
+                            <label>{% trans 'Оценка' %}</label>
+                            <fieldset class="star-input">
+                                <legend class="visually-hidden">{% trans 'Оценка' %}</legend>
+                                <input type="radio" id="rating-5" name="rating" value="5" required>
+                                <label for="rating-5" title="5 из 5">★</label>
+                                <input type="radio" id="rating-4" name="rating" value="4" required>
+                                <label for="rating-4" title="4 из 5">★</label>
+                                <input type="radio" id="rating-3" name="rating" value="3" required>
+                                <label for="rating-3" title="3 из 5">★</label>
+                                <input type="radio" id="rating-2" name="rating" value="2" required>
+                                <label for="rating-2" title="2 из 5">★</label>
+                                <input type="radio" id="rating-1" name="rating" value="1" required>
+                                <label for="rating-1" title="1 из 5">★</label>
+                            </fieldset>
+                        </div>
+                        <div class="form-field">
+                            <label for="id_text">{% trans 'Текст отзыва' %}</label>
+                            <textarea id="id_text" name="text" maxlength="2000" required
+                                      placeholder="{% trans 'Что понравилось, что нет?' %}"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">{% trans 'Отправить' %}</button>
+                    </form>
+                {% else %}
+                    <p>{% trans 'Только авторизованные пользователи могут оставлять отзыв.' %}
+                        <a href="{% url 'users:login-page' %}">{% trans 'Войти' %}</a>
+                    </p>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
 {% endblock %}

@@ -38,9 +38,23 @@ def show_book_detail(request, slug):
     }
     return render(request, 'books/detail.html', context)
 
-
+@login_required(login_url='users:login-page')
 def edit_review_page(request, slug, review_id):
-    return render(request, 'books/edit_review.html')
+    book = get_object_or_404(Book, slug=slug)
+    review = get_object_or_404(Review, pk=review_id)
+
+    if request.method == 'POST':
+        post_data = request.POST
+        review.rating = post_data.get('rating')
+        review.text = post_data.get('text')
+        review.save()
+        return redirect('books:book-detail', slug)
+
+    context = {
+        'book': book,
+        'review': review
+    }
+    return render(request, 'books/edit_review.html', context)
 
 
 def delete_review(request, slug):

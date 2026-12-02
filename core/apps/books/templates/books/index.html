@@ -2,7 +2,7 @@
 {% load books_tags i18n %}
 
 {% block title %}
-    Каталог
+    {% trans 'Каталог' %}
 {% endblock %}
 
 {% block content %}
@@ -28,7 +28,7 @@
 
     <div class="catalog">
         <aside class="sidebar">
-            <h2>Категории</h2>
+            <h2>{% trans 'Категории' %}</h2>
             <ul>
                 <li><a href="{% url 'books:home-page' %}"
                        class="{% if 'category' not in request.GET %}active{% endif %}"><span>{% trans 'Все книги' %}</span><span
@@ -44,10 +44,13 @@
             <form class="filter-form" method="get" action="{% url 'books:home-page' %}">
                 <label>{% trans 'Цена, сум' %}</label>
                 <div class="price-range">
-                    <input type="number" name="price_min" placeholder="{% trans 'от' %}" min="0" step="1000" aria-label="{% trans 'Цена от' %}">
-                    <input type="number" name="price_max" placeholder="{% trans 'до' %}" min="0" step="1000" aria-label="{% trans 'Цена до' %}">
+                    <input type="number" name="price_min" placeholder="{% trans 'от' %}" min="0" step="1000"
+                           aria-label="{% trans 'Цена от' %}">
+                    <input type="number" name="price_max" placeholder="{% trans 'до' %}" min="0" step="1000"
+                           aria-label="{% trans 'Цена до' %}">
                 </div>
-                <label class="check"><input type="checkbox" name="in_stock" value="1"> {% trans 'Только в наличии' %}</label>
+                <label class="check"><input type="checkbox" name="in_stock" value="1"> {% trans 'Только в наличии' %}
+                </label>
                 <button type="submit" class="btn btn-primary btn-sm">{% trans 'Применить' %}</button>
                 <a href="{% url 'books:home-page' %}" class="btn btn-ghost btn-sm">{% trans 'Сбросить' %}</a>
             </form>
@@ -58,16 +61,17 @@
                 {% for book in books %}
                     <article class="book-card">
                         <a href="{{ book.get_absolute_url }}" class="cover">
-                            <img src="{{ book.get_cover }}" alt="Обложка: {{ book.name }}" loading="lazy">
+                            <img src="{{ book.get_cover }}" alt="{% trans 'Обложка' %}: {{ book.name }}" loading="lazy">
                         </a>
                         <div class="body">
                             <a href="{{ book.get_absolute_url }}" class="title">{{ book.name }}</a>
                             <span class="author">{{ book.author }}</span>
-                            <span class="rating"><span class="stars" aria-hidden="true"><span class="stars-fill"
-                                                                                              style="width: 96%"></span></span><span
-                                    class="visually-hidden">Рейтинг 4.8 из 5</span>
+                            <span class="rating"><span class="stars" aria-hidden="true">
+                                <span class="stars-fill" style="width: 96%"></span>
+                            </span>
+                                <span class="visually-hidden">Рейтинг 4.8 из 5</span>
                         4.8 ·
-                        24</span>
+                                {{ book.reviews.count }}</span>
                             <div class="meta"><span class="price">{{ book.price }} сум</span></div>
                         </div>
                     </article>
