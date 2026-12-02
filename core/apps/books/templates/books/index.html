@@ -10,7 +10,7 @@
     <div class="page-head">
         <div>
             <h1>{% trans 'Каталог' %}</h1>
-            <p class="muted">Найдено 53 книги</p>
+            <p class="muted">Найдено {{ books.count }} книги</p>
         </div>
         <form class="toolbar" method="get" action="index.html">
             <label for="sort">{% trans 'Сортировка' %}</label>
@@ -30,13 +30,18 @@
         <aside class="sidebar">
             <h2>{% trans 'Категории' %}</h2>
             <ul>
-                <li><a href="{% url 'books:home-page' %}"
-                       class="{% if 'category' not in request.GET %}active{% endif %}"><span>{% trans 'Все книги' %}</span><span
-                        class="count">{{ total_books|default:'0' }}</span></a></li>
+                <li>
+                    <a href="{% url 'books:home-page' %}"
+                       class="{% if 'category' not in request.GET %}active{% endif %}"><span>{% trans 'Все книги' %}</span>
+                        <span class="count">{{ total_books|default:'0' }}</span>
+                    </a>
+                </li>
                 {% for category in categories %}
                     <li>
-                        <a href="{% url 'books:home-page' %}?category={{ category.slug }}"><span>{{ category.name }}</span><span
-                                class="count">{{ category.total_books }}</span></a></li>
+                        <a href="{% url 'books:home-page' %}?category={{ category.slug }}"><span>{{ category.name }}</span>
+                            <span class="count">{{ category.total_books }}</span>
+                        </a>
+                    </li>
                 {% endfor %}
             </ul>
 
@@ -69,8 +74,8 @@
                             <span class="rating"><span class="stars" aria-hidden="true">
                                 <span class="stars-fill" style="width: 96%"></span>
                             </span>
-                                <span class="visually-hidden">Рейтинг 4.8 из 5</span>
-                        4.8 ·
+                                <span class="visually-hidden">Рейтинг {{ book.get_avg_rating }} из 5</span>
+                        {{ book.get_avg_rating|floatformat }} ·
                                 {{ book.reviews.count }}</span>
                             <div class="meta"><span class="price">{{ book.price }} сум</span></div>
                         </div>
@@ -78,17 +83,7 @@
                 {% endfor %}
             </div>
 
-            <nav aria-label="{% trans 'Страницы' %}">
-                <ul class="pagination">
-                    <li><span class="disabled" aria-disabled="true">←</span></li>
-                    <li><span class="current" aria-current="page">1</span></li>
-                    <li><a href="index.html?page=2">2</a></li>
-                    <li><a href="index.html?page=3">3</a></li>
-                    <li><a href="index.html?page=4">4</a></li>
-                    <li><a href="index.html?page=5">5</a></li>
-                    <li><a href="index.html?page=2" aria-label="{% trans 'Следующая' %}">→</a></li>
-                </ul>
-            </nav>
+            {% include './components/_pagination.html' %}
         </section>
     </div>
 {% endblock %}

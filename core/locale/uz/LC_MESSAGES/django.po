@@ -3,148 +3,340 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 02:48+0500\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-02 21:41+0500\n"
+"PO-Revision-Date: 2026-12-02 21:45+0500\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"Language: uz\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+#: core/apps/books/templates/books/components/_pagination.html:3
+msgid "Страницы"
+msgstr "Sahifalar"
+
+#: core/apps/books/templates/books/components/_pagination.html:18
+msgid "Следующая"
+msgstr "Keyingi"
+
 #: core/apps/books/templates/books/detail.html:9
 msgid "Навигация"
-msgstr ""
+msgstr "Navigatsiya"
 
 #: core/apps/books/templates/books/detail.html:10
+#: core/apps/books/templates/books/edit_review.html:10
+#: core/apps/books/templates/books/index.html:5
 #: core/apps/books/templates/books/index.html:12
 #: core/templates/components/_header.html:16
 msgid "Каталог"
 msgstr "Katalog"
 
 #: core/apps/books/templates/books/detail.html:18
+#: core/apps/books/templates/books/index.html:69
 msgid "Обложка"
-msgstr ""
+msgstr "Muqova"
 
-#: core/apps/books/templates/books/detail.html:27
+#: core/apps/books/templates/books/detail.html:28
+#, python-format
+msgid "Рейтинг %(rating)s из5"
+msgstr "Reyting: %(rating)s / 5"
+
+#: core/apps/books/templates/books/detail.html:31
+#, python-format
+msgid ""
+"\n"
+"                    %(reviews_count)s отзывов"
+msgstr ""
+"\n"
+"                    %(reviews_count)s ta sharh"
+
+#: core/apps/books/templates/books/detail.html:33
 msgid "Категория"
-msgstr ""
+msgstr "Kategoriya"
 
-#: core/apps/books/templates/books/detail.html:45
+#: core/apps/books/templates/books/detail.html:38
+#, python-format
+msgid "%(price)s сум"
+msgstr "%(price)s so'm"
+
+#: core/apps/books/templates/books/detail.html:39
+#, python-format
+msgid ""
+"В наличии: %(stock)s\n"
+"                    шт."
+msgstr ""
+"Mavjud: %(stock)s\n"
+"                    dona"
+
+#: core/apps/books/templates/books/detail.html:52
 msgid "Отзывы"
-msgstr ""
+msgstr "Sharhlar"
 
-#: core/apps/books/templates/books/detail.html:69
-msgid "Оставить отзыв"
+#: core/apps/books/templates/books/detail.html:67
+#, python-format
+msgid ""
+"  Рейтинг %(review.rating)s из\n"
+"                                  5"
 msgstr ""
+"  Reyting: %(review.rating)s /\n"
+"                                  5"
 
 #: core/apps/books/templates/books/detail.html:74
-#: core/apps/books/templates/books/detail.html:76
+msgid "Редактировать"
+msgstr "Tahrirlash"
+
+#: core/apps/books/templates/books/detail.html:75
+#: core/apps/books/templates/books/review_confirm_delete.html:16
+#: core/apps/users/templates/users/profile.html:76
+msgid "Удалить"
+msgstr "O'chirish"
+
+#: core/apps/books/templates/books/detail.html:84
+msgid "Оставить отзыв"
+msgstr "Sharh qoldirish"
+
+#: core/apps/books/templates/books/detail.html:89
+#: core/apps/books/templates/books/detail.html:91
+#: core/apps/books/templates/books/edit_review.html:22
+#: core/apps/books/templates/books/edit_review.html:24
 msgid "Оценка"
-msgstr ""
+msgstr "Baho"
 
-#: core/apps/books/templates/books/detail.html:90
+#: core/apps/books/templates/books/detail.html:105
+#: core/apps/books/templates/books/edit_review.html:33
 msgid "Текст отзыва"
-msgstr ""
+msgstr "Sharh matni"
 
-#: core/apps/books/templates/books/detail.html:92
+#: core/apps/books/templates/books/detail.html:107
 msgid "Что понравилось, что нет?"
-msgstr ""
+msgstr "Nima yoqdi, nima yoqmadi?"
 
-#: core/apps/books/templates/books/detail.html:94
+#: core/apps/books/templates/books/detail.html:109
 msgid "Отправить"
-msgstr ""
+msgstr "Yuborish"
 
-#: core/apps/books/templates/books/detail.html:97
+#: core/apps/books/templates/books/detail.html:112
 msgid "Только авторизованные пользователи могут оставлять отзыв."
-msgstr ""
+msgstr "Faqat tizimga kirgan foydalanuvchilar sharh qoldirishi mumkin."
 
-#: core/apps/books/templates/books/detail.html:98
+#: core/apps/books/templates/books/detail.html:113
+#: core/apps/users/templates/users/login.html:28
+#: core/apps/users/templates/users/registration.html:36
 #: core/templates/components/_header.html:34
 msgid "Войти"
 msgstr "Tizimga kirish"
 
+#: core/apps/books/templates/books/edit_review.html:5
+msgid "Изменение отзыва"
+msgstr "Sharhni o'zgartirish"
+
+#: core/apps/books/templates/books/edit_review.html:12
+msgid "Редактирование отзыва"
+msgstr "Sharhni tahrirlash"
+
+#: core/apps/books/templates/books/edit_review.html:16
+msgid "Редактировать отзыв"
+msgstr "Sharhni tahrirlash"
+
+#: core/apps/books/templates/books/edit_review.html:40
+#: core/apps/users/templates/users/profile.html:55
+msgid "Сохранить"
+msgstr "Saqlash"
+
+#: core/apps/books/templates/books/edit_review.html:41
+#: core/apps/books/templates/books/review_confirm_delete.html:17
+msgid "Отмена"
+msgstr "Bekor qilish"
+
 #: core/apps/books/templates/books/index.html:16
 msgid "Сортировка"
-msgstr ""
+msgstr "Saralash"
 
 #: core/apps/books/templates/books/index.html:18
 msgid "Сначала новые"
-msgstr ""
+msgstr "Avval yangilari"
 
 #: core/apps/books/templates/books/index.html:19
 msgid "Сначала дешёвые"
-msgstr ""
+msgstr "Avval arzonlari"
 
 #: core/apps/books/templates/books/index.html:20
 msgid "Сначала дорогие"
-msgstr ""
+msgstr "Avval qimmatlari"
 
 #: core/apps/books/templates/books/index.html:21
 msgid "По рейтингу"
-msgstr ""
+msgstr "Reyting bo'yicha"
 
-#: core/apps/books/templates/books/index.html:34
+#: core/apps/books/templates/books/index.html:31
+msgid "Категории"
+msgstr "Kategoriyalar"
+
+#: core/apps/books/templates/books/index.html:35
 msgid "Все книги"
-msgstr ""
+msgstr "Barcha kitoblar"
 
-#: core/apps/books/templates/books/index.html:43
+#: core/apps/books/templates/books/index.html:48
 msgid "Фильтры"
-msgstr ""
-
-#: core/apps/books/templates/books/index.html:45
-msgid "Цена, сум"
-msgstr ""
-
-#: core/apps/books/templates/books/index.html:47
-msgid "от"
-msgstr ""
-
-#: core/apps/books/templates/books/index.html:47
-msgid "Цена от"
-msgstr ""
-
-#: core/apps/books/templates/books/index.html:48
-msgid "до"
-msgstr ""
-
-#: core/apps/books/templates/books/index.html:48
-msgid "Цена до"
-msgstr ""
+msgstr "Filtrlar"
 
 #: core/apps/books/templates/books/index.html:50
-msgid "Только в наличии"
-msgstr ""
-
-#: core/apps/books/templates/books/index.html:51
-msgid "Применить"
-msgstr ""
+msgid "Цена, сум"
+msgstr "Narx, so'm"
 
 #: core/apps/books/templates/books/index.html:52
+msgid "от"
+msgstr "dan"
+
+#: core/apps/books/templates/books/index.html:53
+msgid "Цена от"
+msgstr "Minimal narx"
+
+#: core/apps/books/templates/books/index.html:54
+msgid "до"
+msgstr "gacha"
+
+#: core/apps/books/templates/books/index.html:55
+msgid "Цена до"
+msgstr "Maksimal narx"
+
+#: core/apps/books/templates/books/index.html:57
+msgid "Только в наличии"
+msgstr "Faqat mavjudlari"
+
+#: core/apps/books/templates/books/index.html:59
+msgid "Применить"
+msgstr "Qo'llash"
+
+#: core/apps/books/templates/books/index.html:60
 msgid "Сбросить"
-msgstr ""
+msgstr "Tozalash"
 
-#: core/apps/books/templates/books/index.html:77
-msgid "Страницы"
-msgstr ""
+#: core/apps/books/templates/books/review_confirm_delete.html:5
+msgid "Удаление отзыва"
+msgstr "Sharhni o'chirish"
 
-#: core/apps/books/templates/books/index.html:85
-msgid "Следующая"
+#: core/apps/books/templates/books/review_confirm_delete.html:11
+msgid "Удалить отзыв?"
+msgstr "Sharh o'chirilsinmi?"
+
+#: core/apps/books/templates/books/review_confirm_delete.html:12
+#, python-format
+msgid ""
+"Отзыв на книгу «%(book_name)s» будет удалён без возможности восстановления."
 msgstr ""
+"«%(book_name)s» kitobiga yozilgan sharh qayta tiklab bo'lmaydigan tarzda "
+"o'chiriladi."
+
+#: core/apps/users/templates/users/login.html:6
+msgid "Войти в аккаунт"
+msgstr "Hisobga kirish"
+
+#: core/apps/users/templates/users/login.html:11
+msgid "Вход"
+msgstr "Kirish"
+
+#: core/apps/users/templates/users/login.html:12
+msgid "Рады видеть вас снова"
+msgstr "Sizni yana ko'rganimizdan xursandmiz"
+
+#: core/apps/users/templates/users/login.html:31
+msgid "Нет аккаунта?"
+msgstr "Hisobingiz yo'qmi?"
+
+#: core/apps/users/templates/users/login.html:31
+msgid "Зарегистрироваться"
+msgstr "Ro'yxatdan o'tish"
+
+#: core/apps/users/templates/users/profile.html:6
+#: core/apps/users/templates/users/profile.html:27
+msgid "Профиль"
+msgstr "Profil"
+
+#: core/apps/users/templates/users/profile.html:11
+msgid "Профиль сохранён."
+msgstr "Profil saqlandi."
+
+#: core/apps/users/templates/users/profile.html:15
+#: core/apps/users/templates/users/profile.html:39
+msgid "Аватар"
+msgstr "Avatar"
+
+#: core/apps/users/templates/users/profile.html:21
+msgid "Телефон"
+msgstr "Telefon"
+
+#: core/apps/users/templates/users/profile.html:23
+msgid "С нами с"
+msgstr "A'zo bo'lgan sana"
+
+#: core/apps/users/templates/users/profile.html:28
+#: core/apps/users/templates/users/profile.html:60
+msgid "Мои отзывы"
+msgstr "Mening sharhlarim"
+
+#: core/apps/users/templates/users/profile.html:29
+#: core/apps/users/templates/users/profile.html:86
+msgid "Мои заказы"
+msgstr "Mening buyurtmalarim"
+
+#: core/apps/users/templates/users/profile.html:35
+msgid "Редактировать профиль"
+msgstr "Profilni tahrirlash"
+
+#: core/apps/users/templates/users/profile.html:75
+msgid "Изменить"
+msgstr "O'zgartirish"
+
+#: core/apps/users/templates/users/profile.html:80
+msgid "Нет отзывов"
+msgstr "Sharhlar yo'q"
+
+#: core/apps/users/templates/users/profile.html:91
+msgid "Заказ"
+msgstr "Buyurtma"
+
+#: core/apps/users/templates/users/profile.html:92
+msgid "Состав"
+msgstr "Tarkibi"
+
+#: core/apps/users/templates/users/profile.html:93
+msgid "Статус"
+msgstr "Holat"
+
+#: core/apps/users/templates/users/profile.html:94
+msgid "Сумма"
+msgstr "Summa"
+
+#: core/apps/users/templates/users/registration.html:11
+msgid "Регистрация"
+msgstr "Ro'yxatdan o'tish"
+
+#: core/apps/users/templates/users/registration.html:12
+msgid "Отзывы, история заказов и личный кабинет"
+msgstr "Sharhlar, buyurtmalar tarixi va shaxsiy kabinet"
+
+#: core/apps/users/templates/users/registration.html:33
+msgid "Создать аккаунт"
+msgstr "Hisob yaratish"
+
+#: core/apps/users/templates/users/registration.html:36
+msgid "Уже есть аккаунт?"
+msgstr "Hisobingiz bormi?"
 
 #: core/project_settings/settings.py:123
 msgid "Russian"
-msgstr ""
+msgstr "Ruscha"
 
 #: core/project_settings/settings.py:124
 msgid "Uzbek"
-msgstr ""
+msgstr "O'zbekcha"
 
 #: core/templates/components/_header.html:10
 msgid "Поиск"
@@ -158,6 +350,6 @@ msgstr "Topish"
 msgid "Корзина"
 msgstr "Savat"
 
-#: core/templates/components/_header.html:37
+#: core/templates/components/_header.html:38
 msgid "Выйти"
 msgstr "Tizimdan chiqish"

@@ -72,7 +72,7 @@
                             <p>{{ review.text }}</p>
                             <div class="review-actions">
                                 <a href="{% url 'books:edit-review' slug=review.book.slug review_id=review.id %}">{% trans 'Изменить' %}</a>
-                                <a href="review_confirm_delete.html">{% trans 'Удалить' %}</a>
+                                <a href="{% url 'books:delete-review' slug=review.book.slug review_id=review.id %}">{% trans 'Удалить' %}</a>
                             </div>
                         </li>
                     {% empty %}

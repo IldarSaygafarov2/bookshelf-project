@@ -1,12 +1,13 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load i18n books_tags %}
 
 {% block title %}
-{% endblock %}v
-
+    {{ book.name }}
+{% endblock %}
 
 
 {% block content %}
+    {% check_user_reviewed_book user book as is_reviewd_by_user %}
     <nav class="breadcrumbs" aria-label="{% trans 'Навигация' %}">
         <a href="{% url 'books:home-page' %}">{% trans 'Каталог' %}</a><span aria-hidden="true">/</span>
         <a href="{% url 'books:home-page' %}?category={{ book.category.slug }}">{{ book.category }}</a><span
@@ -22,17 +23,23 @@
             <h1>{{ book.name }}</h1>
             <p class="author">{{ book.author }}</p>
             <div class="facts">
-            <span class="rating"><span class="stars" aria-hidden="true"><span class="stars-fill"
-                                                                              style="width: 96%"></span></span><span
-                    class="visually-hidden">Рейтинг 4.8 из 5</span>
-                <strong>4.8</strong> · {{ book.reviews.count }} отзывов</span>
+            <span class="rating"><span class="stars" aria-hidden="true">
+                <span class="stars-fill" style="width: 96%"></span>
+            </span>
+                <span class="visually-hidden">
+                    {% blocktrans with rating=book.get_avg_rating %}Рейтинг {{ rating }} из5{% endblocktrans %}
+                </span>
+                <strong>{{ book.get_avg_rating|floatformat }}</strong> ·
+                {% blocktrans with reviews_count=book.reviews.count %}
+                    {{ reviews_count }} отзывов{% endblocktrans %}</span>
                 <span>{% trans 'Категория' %}: <a href="{% url 'books:home-page' %}?category={{ book.category.slug }}">
                     {{ book.category }}</a></span>
             </div>
 
             <div class="buy-box">
-                <span class="price">{{ book.price }} сум</span>
-                <span class="stock-ok">В наличии: {{ book.stock }} шт.</span>
+                <span class="price">{% blocktrans with price=book.price %}{{ price }} сум{% endblocktrans %}</span>
+                <span class="stock-ok">{% blocktrans with stock=book.stock %}В наличии: {{ stock }}
+                    шт.{% endblocktrans %}</span>
                 {#            <p class="hint">Корзина и заказы работают через REST API: <code>POST /api/cart/items/</code></p>#}
             </div>
 
@@ -58,13 +65,16 @@
                             <span class="stars" aria-hidden="true">
                         <span class="stars-fill" style="width: 100%"></span>
                     </span>
-                            <span class="visually-hidden">Рейтинг {{ review.rating }} из 5</span>
+                            <span class="visually-hidden">
+                              {% blocktrans with review_rating=review.rating %}  Рейтинг {{ review.rating }} из
+                                  5{% endblocktrans %}
+                            </span>
                         </div>
                         <p>{{ review.text }}</p>
                         <br>
                         {% if review.user == request.user %}
-                            <a href="{% url 'books:edit-review' slug=book.slug review_id=review.id %}">Редактировать</a>
-                            <a href="">Удалить</a>
+                            <a href="{% url 'books:edit-review' slug=book.slug review_id=review.id %}">{% trans 'Редактировать' %}</a>
+                            <a href="{% url 'books:delete-review' slug=book.slug review_id=review.id %}">{% trans 'Удалить' %}</a>
                         {% endif %}
                     </li>
                 {% endfor %}
@@ -74,7 +84,7 @@
         <aside>
             <div class="panel">
                 <h3>{% trans 'Оставить отзыв' %}</h3>
-                {% if user.is_authenticated %}
+                {% if user.is_authenticated and not is_reviewd_by_user %}
                     <form method="post" action="{% url 'books:make-review' book.slug %}">
                         {% csrf_token %}
                         <div class="form-field">

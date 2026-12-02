@@ -1,0 +1,22 @@
+{% load i18n %}
+{% if books.has_other_pages %}
+    <nav aria-label="{% trans 'Страницы' %}">
+        <ul class="pagination">
+            {% if books.has_previous %}
+                <li><span class="disabled" aria-disabled="true">←</span></li>
+            {% endif %}
+
+            {% for page in books.paginator.page_range %}
+                {% if page == books.number %}
+                    <li><span class="current" aria-current="page">{{ page }}</span></li>
+                {% else %}
+                    <li><a href="{% url 'books:home-page' %}?page={{ page }}">{{ page }}</a></li>
+                {% endif %}
+            {% endfor %}
+
+            {% if books.has_next %}
+                <li><a href="index.html?page=2" aria-label="{% trans 'Следующая' %}">→</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}

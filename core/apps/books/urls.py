@@ -10,6 +10,6 @@ urlpatterns = [
     path('<slug:slug>/review/create/', views.make_review, name='make-review'),
     path('<slug:slug>/reviews/<int:review_id>/edit/',
          views.edit_review_page, name='edit-review'),
-    path('reviews/<int:review_id>/delete/',
+    path('<slug:slug>/reviews/<int:review_id>/delete/',
          views.delete_review, name='delete-review')
 ]

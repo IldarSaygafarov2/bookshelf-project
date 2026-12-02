@@ -1,17 +1,24 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import Book, Category, Review
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+from django.db.models import Avg
 
 
 def show_home_page(request):
     query_data = request.GET
     books = Book.objects.all()
+    total_books = books.count()
     if category_q := query_data.get('category'):
         books = books.filter(category__slug=category_q)
 
+    paginator = Paginator(books, 3)
+    page_number = request.GET.get('page')
+    books = paginator.get_page(page_number)
+
     context = {
         'books': books,
-        'total_books': books.count()
+        'total_books': total_books
     }
     return render(request, 'books/index.html', context)
 
@@ -57,5 +64,15 @@ def edit_review_page(request, slug, review_id):
     return render(request, 'books/edit_review.html', context)
 
 
-def delete_review(request, slug):
-    return render(request, 'books/review_confirm_delete.html')
+def delete_review(request, slug, review_id):
+    book = get_object_or_404(Book, slug=slug)
+    review = get_object_or_404(Review, pk=review_id, book__slug=slug)
+
+    if request.method == 'POST':
+        review.delete()
+        return redirect('books:book-detail', slug)
+    context = {
+        'book': book,
+        'review': review
+    }
+    return render(request, 'books/review_confirm_delete.html', context)

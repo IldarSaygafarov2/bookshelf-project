@@ -8,19 +8,19 @@ from . import models
 class CategoryAdmin(TranslationAdmin):
     list_display = ['id', 'name', 'slug', 'created_at']
     list_display_links = ['id', 'name']
-    prepopulated_fields = {'slug': ('name',)}
+    prepopulated_fields = {'slug': ('name_ru',)}
     list_filter = ['created_at']
     search_fields = ['name']
 
 
 @admin.register(models.Book)
-class BookAdmin(admin.ModelAdmin):
+class BookAdmin(TranslationAdmin):
     list_display = ['id', 'name', 'slug',
                     'price', 'stock', 'category', 'author']
     list_display_links = ['id', 'name']
-    prepopulated_fields = {'slug': ('name',)}
+    prepopulated_fields = {'slug': ('name_ru',)}
     list_filter = ['category', 'author', 'created_at']
-    search_fields = ['name', 'description']
+    search_fields = ['name_ru', 'description_ru']
     list_editable = ['category', 'author']
 
 

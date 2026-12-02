@@ -35,6 +35,9 @@ class Book(BaseModel):
                               upload_to='books/covers/', null=True, blank=True)
     is_active = models.BooleanField(verbose_name='Активна?', default=True)
 
+    def get_avg_rating(self):
+        return self.reviews.aggregate(models.Avg('rating', default=0)).get('rating__avg')
+
     def get_absolute_url(self):
         return reverse('books:book-detail', kwargs={'slug': self.slug})
 
