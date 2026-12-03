@@ -3,14 +3,23 @@ from django.conf.urls.i18n import set_language  # Import for switcher
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path, include
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from . import settings
+
+api_docs_urlpatterns = [
+    # YOUR PATTERNS
+    path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
+    # Optional UI:
+    path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
+]
 
 urlpatterns = [
     path('admin/', admin.site.urls),
 
     path('i18n/', set_language, name='set_language'),
-]
+    path('api/', include('core.apps.api.urls'))
+] + api_docs_urlpatterns
 
 urlpatterns += i18n_patterns(
     path('', include('core.apps.books.urls')),

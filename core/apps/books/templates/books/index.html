@@ -10,15 +10,17 @@
     <div class="page-head">
         <div>
             <h1>{% trans 'Каталог' %}</h1>
-            <p class="muted">{% blocktrans with books_total=total_books %}Найдено {{ books_total }} книги{% endblocktrans %}</p>
+            <p class="muted">
+                {% blocktrans with books_total=total_books %}Найдено {{ books_total }} книги{% endblocktrans %}
+            </p>
         </div>
-        <form class="toolbar" method="get" action="index.html">
+        <form class="toolbar" method="get" action="{% url 'books:home-page' %}">
             <label for="sort">{% trans 'Сортировка' %}</label>
             <select id="sort" name="sort" onchange="this.form.submit()">
-                <option value="-created_at" selected>{% trans 'Сначала новые' %}</option>
-                <option value="price">{% trans 'Сначала дешёвые' %}</option>
-                <option value="-price">{% trans 'Сначала дорогие' %}</option>
-                <option value="-avg_rating">{% trans 'По рейтингу' %}</option>
+                <option value="-created_at" {% if '-created_at' == request.GET.sort %}selected{% endif %}>{% trans 'Сначала новые' %}</option>
+                <option value="price" {% if 'price' == request.GET.sort %}selected{% endif %}>{% trans 'Сначала дешёвые' %}</option>
+                <option value="-price" {% if '-price' == request.GET.sort %}selected{% endif %}>{% trans 'Сначала дорогие' %}</option>
+                <option value="-rating__avg" {% if '-rating__avg' == request.GET.sort %}selected{% endif %}>{% trans 'По рейтингу' %}</option>
             </select>
             <noscript>
                 <button class="btn btn-ghost btn-sm" type="submit">OK</button>

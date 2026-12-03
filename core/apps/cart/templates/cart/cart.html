@@ -7,10 +7,6 @@
 
 {% block content %}
     <div class="container">
-        {#        <ul class="messages">#}
-        {#            <li class="message success">«Евгений Онегин» добавлен в корзину.</li>#}
-        {#        </ul>#}
-
         <nav class="breadcrumbs" aria-label="{% trans 'Навигация' %}">
             <a href="{% url 'books:home-page' %}">{% trans 'Каталог' %}</a><span aria-hidden="true">/</span>
             <span>{% trans 'Корзина' %}</span>

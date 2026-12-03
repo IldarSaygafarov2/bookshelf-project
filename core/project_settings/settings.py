@@ -1,4 +1,5 @@
 from pathlib import Path
+
 import environ
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -6,13 +7,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 env = environ.Env()
 env.read_env(str(BASE_DIR / '../.env'))
 
-
 SECRET_KEY = env.str('SECRET_KEY')
 
 DEBUG = env.bool('DEBUG')
 
 ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['127.0.0.1'])
-
 
 INSTALLED_APPS = [
     'modeltranslation',
@@ -22,6 +21,10 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
+    'rest_framework',
+    'drf_spectacular',
+    'rest_framework_simplejwt',
 
     'core.apps.users',
     'core.apps.books',
@@ -61,7 +64,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'core.project_settings.wsgi.application'
 
-
 # DATABASES = {
 #     'default': {
 #         'ENGINE': 'django.db.backends.sqlite3',
@@ -73,7 +75,6 @@ WSGI_APPLICATION = 'core.project_settings.wsgi.application'
 DATABASES = {
     'default': env.db('POSTGRES_URL')
 }
-
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -90,7 +91,6 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
 LANGUAGE_CODE = 'ru'
 
 TIME_ZONE = 'Asia/Tashkent'
@@ -98,7 +98,6 @@ TIME_ZONE = 'Asia/Tashkent'
 USE_I18N = True
 
 USE_TZ = True
-
 
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
@@ -133,3 +132,18 @@ MODELTRANSLATION_TRANSLATION_FILES = [
 
 LOCALE_PATHS = [BASE_DIR / 'locale']
 MODELTRANSLATION_PREPOPULATE_LANGUAGE = 'ru'
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Bookshelf project API',
+    'DESCRIPTION': 'API for books',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    # OTHER SETTINGS
+}
+
+REST_FRAMEWORK = {
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    )
+}

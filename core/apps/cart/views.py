@@ -17,6 +17,7 @@ def add_to_cart(request, book_id):
     if not created:
         cart_item.quantity = F("quantity") + 1
         cart_item.save(update_fields=["quantity"])
+    messages.success(request, 'Товар добавлен в корзину')
     return redirect("cart:cart-page")
 
 
@@ -39,20 +40,24 @@ def update_cart(request, cart_item_id):
     )
     form = QuantityForm(request.POST)
     if not form.is_valid():
+        messages.error(request, 'Произошла ошибка при добавлении в корзину!')
         return redirect('cart:cart-page')
 
     quantity = form.cleaned_data['quantity']
     if quantity < 0:
+        messages.error(request, 'Нельзя добавить отрицательное количество')
         return redirect('cart:cart-page')
 
     if quantity == 0:
         cart_item.delete()
+        messages.success(request, 'Товар удален из корзины')
         return redirect('cart:cart-page')
     elif quantity > cart_item.book.stock:
-        print('нельзя')
+        messages.error(request, 'Товара не осталось на складе')
     else:
         cart_item.quantity = quantity
         cart_item.save(update_fields=['quantity'])
+        messages.success(request, 'Корзина обновлена')
     return redirect('cart:cart-page')
 
 
@@ -60,6 +65,7 @@ def update_cart(request, cart_item_id):
 def clear_cart(request):
     cart_items = CartItem.objects.filter(cart__user=request.user)
     cart_items.delete()
+    messages.success(request, 'Корзина очищена')
     return redirect('cart:cart-page')
 
 
@@ -67,7 +73,7 @@ def clear_cart(request):
 def show_checkout_page(request):
     cart_items = list(CartItem.objects.filter(cart__user=request.user).select_related('book'))
     if not cart_items:
-        # TODO: Добавить messages.info()
+        messages.info(request, 'Корзина пуста. Нужно добавить товары')
         return redirect('cart:cart-page')
 
     if request.method == 'POST':
@@ -76,9 +82,9 @@ def show_checkout_page(request):
             try:
                 order = place_order(request.user, form.cleaned_data)
             except OrderError as e:
-                # TODO: Добавить messages.error()
+                messages.error(request, str(e))
                 return redirect('cart:cart-page')
-            # TODO: Добавить messages.success()
+            messages.success(request, f'Заказ №{order.pk} Оформлен!')
             return redirect('users:profile-page')
     else:
         user = request.user

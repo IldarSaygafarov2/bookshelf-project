@@ -3,14 +3,14 @@
 {% get_current_language as current_lang %}
 
 <!DOCTYPE html>
-<html lang="{{current_lang}}">
+<html lang="{{ current_lang }}">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>
         {% block title %}
-        Каталог — BookShelf
+            Каталог — BookShelf
         {% endblock %}
     </title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
@@ -18,18 +18,25 @@
 </head>
 
 <body>
-    {% include 'components/_header.html' %}
+{% include 'components/_header.html' %}
 
-    <main>
-        <div class="container">
-            {% block content %}
+<main>
+    <div class="container">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li{% if message.tags %} class="message {{ message.tags }}"{% endif %}>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% block content %}
 
-            {% endblock %}
-        </div>
-    </main>
+        {% endblock %}
+    </div>
+</main>
 
 
-    {% include 'components/_footer.html' %}
+{% include 'components/_footer.html' %}
 
 </body>
 

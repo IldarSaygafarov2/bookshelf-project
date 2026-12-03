@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import Book, Category, Review
 from django.contrib.auth.decorators import login_required
@@ -7,10 +8,17 @@ from django.db.models import Avg
 
 def show_home_page(request):
     query_data = request.GET
-    books = Book.objects.all()
+    print(query_data)
+    books = Book.objects.annotate(Avg('reviews__rating'))
     total_books = books.count()
+
     if category_q := query_data.get('category'):
         books = books.filter(category__slug=category_q)
+
+    if sort_q := query_data.get('sort'):
+        if sort_q == '-rating__avg':
+            sort_q = 'reviews__rating__avg'
+        books = books.order_by(sort_q)
 
     paginator = Paginator(books, 3)
     page_number = request.GET.get('page')
@@ -34,6 +42,7 @@ def make_review(request, slug):
         rating=post_data.get('rating'),
         text=post_data.get('text')
     )
+    messages.success(request, 'Ваш отзыв успешно оставлен!')
     return redirect('books:book-detail', slug)
 
 
@@ -55,6 +64,7 @@ def edit_review_page(request, slug, review_id):
         review.rating = post_data.get('rating')
         review.text = post_data.get('text')
         review.save()
+        messages.success(request, 'Отзыв успешно изменен!')
         return redirect('books:book-detail', slug)
 
     context = {
@@ -70,9 +80,11 @@ def delete_review(request, slug, review_id):
 
     if request.method == 'POST':
         review.delete()
+        messages.success(request, 'Ваш отзыв удален!')
         return redirect('books:book-detail', slug)
     context = {
         'book': book,
         'review': review
     }
+
     return render(request, 'books/review_confirm_delete.html', context)
