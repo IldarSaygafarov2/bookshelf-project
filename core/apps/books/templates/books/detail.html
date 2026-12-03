@@ -1,17 +1,12 @@
 {% extends 'base.html' %}
 {% load i18n books_tags %}
 
-{% block title %}
-    {{ book.name }}
-{% endblock %}
-
+{% block title %}{{ book.name }}{% endblock %}
 
 {% block content %}
-    {% check_user_reviewed_book user book as is_reviewd_by_user %}
     <nav class="breadcrumbs" aria-label="{% trans 'Навигация' %}">
         <a href="{% url 'books:home-page' %}">{% trans 'Каталог' %}</a><span aria-hidden="true">/</span>
-        <a href="{% url 'books:home-page' %}?category={{ book.category.slug }}">{{ book.category }}</a><span
-            aria-hidden="true">/</span>
+        <a href="{% url 'books:home-page' %}?category={{ book.category.slug }}">{{ book.category }}</a><span aria-hidden="true">/</span>
         <span>{{ book.name }}</span>
     </nav>
 
@@ -23,63 +18,69 @@
             <h1>{{ book.name }}</h1>
             <p class="author">{{ book.author }}</p>
             <div class="facts">
-            <span class="rating"><span class="stars" aria-hidden="true">
-                <span class="stars-fill" style="width: 96%"></span>
-            </span>
-                <span class="visually-hidden">
-                    {% blocktrans with rating=book.get_avg_rating %}Рейтинг {{ rating }} из5{% endblocktrans %}
+                <span class="rating">
+                    <span class="stars" aria-hidden="true">
+                        <span class="stars-fill" style="width: {% widthratio book.avg_rating 5 100 %}%"></span>
+                    </span>
+                    <span class="visually-hidden">{% blocktrans with rating=book.get_avg_rating %}Рейтинг {{ rating }} из 5{% endblocktrans %}</span>
+                    <strong>{{ book.get_avg_rating|floatformat }}</strong> ·
+                    {% blocktrans with count=book.reviews_count %}отзывов: {{ count }}{% endblocktrans %}
                 </span>
-                <strong>{{ book.get_avg_rating|floatformat }}</strong> ·
-                {% blocktrans with reviews_count=book.reviews.count %}
-                    {{ reviews_count }} отзывов{% endblocktrans %}</span>
-                <span>{% trans 'Категория' %}: <a href="{% url 'books:home-page' %}?category={{ book.category.slug }}">
-                    {{ book.category }}</a></span>
+                <span>{% trans 'Категория' %}:
+                    <a href="{% url 'books:home-page' %}?category={{ book.category.slug }}">{{ book.category }}</a></span>
             </div>
 
             <div class="buy-box">
-                <span class="price">{% blocktrans with price=book.price %}{{ price }} сум{% endblocktrans %}</span>
-                <span class="stock-ok">{% blocktrans with stock=book.stock %}В наличии: {{ stock }}
-                    шт.{% endblocktrans %}</span>
-                {% if user.is_authenticated %}
-                    <a href="{% url 'cart:add-to-cart' book.id %}" style="margin-left: auto">{% trans 'В корзину' %}</a>
+                <span class="price">{{ book.price|floatformat:"0g" }} {% trans 'сум' %}</span>
+                {% if book.stock > 0 %}
+                    <span class="stock-ok">{% blocktrans with stock=book.stock %}В наличии: {{ stock }} шт.{% endblocktrans %}</span>
+                    {% if user.is_authenticated %}
+                        <form method="post" action="{% url 'cart:add-to-cart' book.id %}" style="margin-left: auto;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary">{% trans 'В корзину' %}</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'users:login-page' %}?next={{ request.path|urlencode }}" class="btn btn-outline" style="margin-left: auto;">
+                            {% trans 'Войдите, чтобы купить' %}</a>
+                    {% endif %}
+                {% else %}
+                    <span class="stock-none">{% trans 'Нет в наличии' %}</span>
                 {% endif %}
-                {#            <p class="hint">Корзина и заказы работают через REST API: <code>POST /api/cart/items/</code></p>#}
             </div>
 
             <div class="description">
-                {{ book.description }}
+                {{ book.description|linebreaks }}
             </div>
         </div>
     </article>
 
     <div class="reviews">
         <section>
-            <h2>{% trans 'Отзывы' %} ({{ book.reviews.count }})</h2>
+            <h2>{% trans 'Отзывы' %} ({{ book.reviews_count }})</h2>
             <ul class="review-list">
-                {% for review in book.reviews.all %}
-                    <li class="review">
+                {% for review in reviews %}
+                    <li class="review{% if review.user_id == user.id %} own{% endif %}">
                         <div class="review-head">
-                            <img src="{{ review.user.get_avatar }}" alt="{{ review.user.first_name }}">
+                            <img src="{{ review.user.get_avatar }}" alt="">
                             <div>
-                                <div class="who">{{ review.user.first_name }}</div>
-                                <time datetime="{{ review.created_at|date:'Y-m-d' }}">
-                                    {{ review.created_at|date:"d M Y" }}</time> <!-- 18 ноября 2026 -->
+                                <div class="who">{% firstof review.user.first_name review.user.username %}</div>
+                                <time datetime="{{ review.created_at|date:'Y-m-d' }}">{{ review.created_at|date:"j E Y" }}</time>
                             </div>
                             <span class="stars" aria-hidden="true">
-                        <span class="stars-fill" style="width: 100%"></span>
-                    </span>
-                            <span class="visually-hidden">
-                              {% blocktrans with review_rating=review.rating %}  Рейтинг {{ review.rating }} из
-                                  5{% endblocktrans %}
+                                <span class="stars-fill" style="width: {% widthratio review.rating 5 100 %}%"></span>
                             </span>
+                            <span class="visually-hidden">{% blocktrans with rating=review.rating %}Рейтинг {{ rating }} из 5{% endblocktrans %}</span>
                         </div>
-                        <p>{{ review.text }}</p>
-                        <br>
-                        {% if review.user == request.user %}
-                            <a href="{% url 'books:edit-review' slug=book.slug review_id=review.id %}">{% trans 'Редактировать' %}</a>
-                            <a href="{% url 'books:delete-review' slug=book.slug review_id=review.id %}">{% trans 'Удалить' %}</a>
+                        <p>{{ review.text|linebreaksbr }}</p>
+                        {% if review.user_id == user.id %}
+                            <div class="review-actions">
+                                <a href="{% url 'books:edit-review' slug=book.slug review_id=review.id %}">{% trans 'Изменить' %}</a>
+                                <a href="{% url 'books:delete-review' slug=book.slug review_id=review.id %}">{% trans 'Удалить' %}</a>
+                            </div>
                         {% endif %}
                     </li>
+                {% empty %}
+                    <li class="muted">{% trans 'Отзывов пока нет — станьте первым.' %}</li>
                 {% endfor %}
             </ul>
         </section>
@@ -87,35 +88,26 @@
         <aside>
             <div class="panel">
                 <h3>{% trans 'Оставить отзыв' %}</h3>
-                {% if not is_reviewd_by_user %}
-                    {% if user.is_authenticated %}
-                        <form method="post" action="{% url 'books:make-review' book.slug %}">
-                            {% csrf_token %}
-                            <div class="form-field">
-                                <label>{% trans 'Оценка' %}</label>
-                                <fieldset class="star-input">
-                                    <legend class="visually-hidden">{% trans 'Оценка' %}</legend>
-                                    {% for i in 5|range_item %}
-                                        <input type="radio" id="rating-{{ i }}" name="rating" value="{{ i }}" required
-                                               {% if review.rating == i %}checked{% endif %}>
-                                        <label for="rating-{{ i }}" title="{{ i }} из 5">★</label>
-                                    {% endfor %}
-                                </fieldset>
-                            </div>
-                            <div class="form-field">
-                                <label for="id_text">{% trans 'Текст отзыва' %}</label>
-                                <textarea id="id_text" name="text" maxlength="2000" required
-                                          placeholder="{% trans 'Что понравилось, что нет?' %}"></textarea>
-                            </div>
-                            <button type="submit" class="btn btn-primary">{% trans 'Отправить' %}</button>
-                        </form>
-                    {% else %}
-                        <p>{% trans 'Только авторизованные пользователи могут оставлять отзыв.' %}
-                            <a href="{% url 'users:login-page' %}">{% trans 'Войти' %}</a>
-                        </p>
-                    {% endif %}
+                {% if not user.is_authenticated %}
+                    <p>{% trans 'Только авторизованные пользователи могут оставлять отзыв.' %}
+                        <a href="{% url 'users:login-page' %}?next={{ request.path|urlencode }}">{% trans 'Войти' %}</a>
+                    </p>
+                {% elif user_review %}
+                    <p class="muted">{% trans 'Спасибо за оставленный отзыв' %}</p>
                 {% else %}
-                    {% trans 'Спасибо за оставленный отзыв' %}
+                    <form method="post" action="{% url 'books:make-review' book.slug %}">
+                        {% csrf_token %}
+                        <div class="form-field">
+                            <label>{% trans 'Оценка' %}</label>
+                            {% include 'books/components/_star_input.html' with current=0 %}
+                        </div>
+                        <div class="form-field">
+                            <label for="id_text">{% trans 'Текст отзыва' %}</label>
+                            <textarea id="id_text" name="text" maxlength="2000" required
+                                      placeholder="{% trans 'Что понравилось, что нет?' %}"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">{% trans 'Отправить' %}</button>
+                    </form>
                 {% endif %}
             </div>
         </aside>

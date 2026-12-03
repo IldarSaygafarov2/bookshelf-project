@@ -1,140 +1,186 @@
 {% extends 'base.html' %}
 {% load i18n %}
 
-{% block title %}
-    {% trans 'Оформление заказа' %}
-{% endblock %}
+{% block title %}{% trans 'Оформление заказа' %}{% endblock %}
 
 {% block content %}
-    <div class="container">
-        <nav class="breadcrumbs" aria-label="Навигация">
-            <a href="{% url 'books:home-page' %}">{% trans 'Каталог' %}</a><span aria-hidden="true">/</span>
-            <a href="{% url 'cart:cart-page' %}">{% trans 'Корзина' %}</a><span aria-hidden="true">/</span>
-            <span>{% trans 'Оформление заказа' %}</span>
-        </nav>
+    <nav class="breadcrumbs" aria-label="{% trans 'Навигация' %}">
+        <a href="{% url 'books:home-page' %}">{% trans 'Каталог' %}</a><span aria-hidden="true">/</span>
+        <a href="{% url 'cart:cart-page' %}">{% trans 'Корзина' %}</a><span aria-hidden="true">/</span>
+        <span>{% trans 'Оформление заказа' %}</span>
+    </nav>
 
-        <div class="page-head" style="margin-top: 0;">
-            <h1>{% trans 'Оформление заказа' %}</h1>
+    <div class="page-head" style="margin-top: 0;">
+        <h1>{% trans 'Оформление заказа' %}</h1>
+    </div>
+
+    {% if form.non_field_errors %}
+        <ul class="errorlist nonfield">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+    {% endif %}
+
+    <form method="post" action="{% url 'cart:checkout-page' %}" class="cart-layout" novalidate>
+        {% csrf_token %}
+        <div class="stack">
+            <section class="panel">
+                <h2 class="step-title"><span class="step-num">1</span>{% trans 'Получатель' %}</h2>
+                <div class="form-grid">
+                    <div class="form-field{% if form.first_name.errors %} has-error{% endif %}">
+                        <label for="{{ form.first_name.id_for_label }}">{% trans 'Имя' %}</label>
+                        {{ form.first_name }}
+                        {{ form.first_name.errors }}
+                    </div>
+                    <div class="form-field{% if form.last_name.errors %} has-error{% endif %}">
+                        <label for="{{ form.last_name.id_for_label }}">{% trans 'Фамилия' %}</label>
+                        {{ form.last_name }}
+                        {{ form.last_name.errors }}
+                    </div>
+                    <div class="form-field{% if form.phone.errors %} has-error{% endif %}">
+                        <label for="{{ form.phone.id_for_label }}">{% trans 'Телефон' %}</label>
+                        {{ form.phone }}
+                        <span class="helptext">{% trans 'Курьер позвонит перед доставкой' %}</span>
+                        {{ form.phone.errors }}
+                    </div>
+                    <div class="form-field{% if form.email.errors %} has-error{% endif %}">
+                        <label for="{{ form.email.id_for_label }}">Email</label>
+                        {{ form.email }}
+                        <span class="helptext">{% trans 'Пришлём подтверждение заказа' %}</span>
+                        {{ form.email.errors }}
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <h2 class="step-title"><span class="step-num">2</span>{% trans 'Доставка' %}</h2>
+                <fieldset class="choice-list">
+                    <legend class="visually-hidden">{% trans 'Способ доставки' %}</legend>
+                    {% for option in delivery_options %}
+                        <label class="choice">
+                            <input type="radio" name="delivery_method" value="{{ option.value }}" data-price="{{ option.price }}"
+                                   {% if option.checked %}checked{% endif %} required>
+                            <span class="choice-body">
+                                <span class="choice-title">{{ option.label }}</span>
+                                <span class="choice-desc">
+                                    {% if option.value == 'courier' %}{% trans '1–2 дня, с 10:00 до 21:00' %}
+                                    {% elif option.value == 'pickup' %}{% trans 'Ташкент, ул. Навои, 30 · ежедневно 10:00–20:00' %}
+                                    {% else %}{% trans '3–7 дней, до отделения' %}{% endif %}
+                                </span>
+                            </span>
+                            {% if option.price %}
+                                <span class="choice-price">{{ option.price|floatformat:"0g" }} {% trans 'сум' %}</span>
+                            {% else %}
+                                <span class="choice-price free">{% trans 'Бесплатно' %}</span>
+                            {% endif %}
+                        </label>
+                    {% endfor %}
+                    {{ form.delivery_method.errors }}
+                </fieldset>
+
+                <div class="form-grid">
+                    <div class="form-field{% if form.city.errors %} has-error{% endif %}">
+                        <label for="{{ form.city.id_for_label }}">{% trans 'Город' %}</label>
+                        {{ form.city }}
+                        {{ form.city.errors }}
+                    </div>
+                    <div class="form-field{% if form.address.errors %} has-error{% endif %}">
+                        <label for="{{ form.address.id_for_label }}">{% trans 'Адрес' %}</label>
+                        <input type="text" name="address" id="{{ form.address.id_for_label }}" maxlength="100"
+                               value="{{ form.address.value|default_if_none:'' }}" autocomplete="street-address"
+                               placeholder="{% trans 'Улица, дом, квартира' %}">
+                        {{ form.address.errors }}
+                    </div>
+                </div>
+                <div class="form-field" style="margin-bottom: 0;">
+                    <label for="{{ form.comment.id_for_label }}">
+                        {% trans 'Комментарий к заказу' %} <span class="optional">— {% trans 'необязательно' %}</span>
+                    </label>
+                    <textarea name="comment" id="{{ form.comment.id_for_label }}" maxlength="500" style="min-height: 80px;"
+                              placeholder="{% trans 'Подъезд, этаж, удобное время доставки' %}">{{ form.comment.value|default_if_none:'' }}</textarea>
+                    {{ form.comment.errors }}
+                </div>
+            </section>
+
+            <section class="panel">
+                <h2 class="step-title"><span class="step-num">3</span>{% trans 'Оплата' %}</h2>
+                <fieldset class="choice-list" style="margin-bottom: 0;">
+                    <legend class="visually-hidden">{% trans 'Способ оплаты' %}</legend>
+                    {% for radio in form.payment_method %}
+                        <label class="choice">
+                            {{ radio.tag }}
+                            <span class="choice-body">
+                                <span class="choice-title">{{ radio.choice_label }}</span>
+                                <span class="choice-desc">
+                                    {% if radio.data.value == 'card' %}{% trans 'Uzcard, Humo, Visa — после подтверждения откроется страница оплаты' %}
+                                    {% else %}{% trans 'Наличными или картой курьеру' %}{% endif %}
+                                </span>
+                            </span>
+                        </label>
+                    {% endfor %}
+                    {{ form.payment_method.errors }}
+                </fieldset>
+            </section>
         </div>
 
-        <form method="post" action="{% url 'cart:checkout-page' %}" class="cart-layout">
-            {% csrf_token %}
-            <div class="stack">
-                <section class="panel">
-                    <h2 class="step-title"><span class="step-num">1</span>{% trans 'Получатель' %}</h2>
-                    <div class="form-grid">
-
-                        <div class="form-field">
-                            <label for="id_first_name">{% trans 'Имя' %}</label>
-                            {{ form.first_name }}
-                        </div>
-                        <div class="form-field">
-                            <label for="id_last_name">{% trans 'Фамилия' %}</label>
-                            {{ form.last_name }}
-                        </div>
-                        <div class="form-field">
-                            <label for="id_phone">{% trans 'Телефон' %}</label>
-                            {{ form.phone }}
-                            <span class="helptext">{% trans 'Курьер позвонит перед доставкой' %}</span>
-                        </div>
-                        <div class="form-field">
-                            <label for="id_email">Email</label>
-                            {{ form.email }}
-                            <span class="helptext">{% trans 'Пришлём подтверждение заказа' %}</span>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="panel">
-                    <h2 class="step-title"><span class="step-num">2</span>{% trans 'Доставка' %}</h2>
-                    <fieldset class="choice-list">
-                        <legend class="visually-hidden">{% trans 'Способ доставки' %}</legend>
-                        {% for method in form.delivery_method %}
-                            <label class="choice">
-                                {{ method }}
-                            </label>
-                        {% endfor %}
-
-                    </fieldset>
-
-                    <div class="form-grid">
-                        <div class="form-field">
-                            <label for="id_city">{% trans 'Город' %}</label>
-                            {{ form.city }}
-                        </div>
-                        <div class="form-field has-error">
-                            <label for="id_address">{% trans 'Адрес' %}</label>
-                            {{ form.address }}
-                            <ul class="errorlist" style="display: none">
-                                <li>{% trans 'Укажите адрес доставки.' %}</li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="form-field" style="margin-bottom: 0;">
-                        <label for="id_comment">
-                            {% trans 'Комментарий к заказу' %}
-                            <span class="optional">— {% trans 'необязательно' %}</span>
-                        </label>
-                        {{ form.comment }}
-                    </div>
-                </section>
-
-                <section class="panel">
-                    <h2 class="step-title"><span class="step-num">3</span>{% trans 'Оплата' %}</h2>
-                    <fieldset class="choice-list" style="margin-bottom: 0;">
-                        <legend class="visually-hidden">{% trans 'Способ оплаты' %}</legend>
-                        {% for method in form.payment_method %}
-                            <label class="choice">
-                                {{ method }}
-                            </label>
-                        {% endfor %}
-
-                    </fieldset>
-                </section>
+        <aside class="panel summary" aria-label="{% trans 'Ваш заказ' %}">
+            <div class="summary-head">
+                <h2>{% trans 'Ваш заказ' %}</h2>
+                <a href="{% url 'cart:cart-page' %}" class="summary-edit">{% trans 'Изменить' %}</a>
             </div>
-
-            <aside class="panel summary" aria-label="Ваш заказ">
-                <div class="summary-head">
-                    <h2>{% trans 'Ваш заказ' %}</h2>
-                    <a href="{% url 'cart:cart-page' %}" class="summary-edit">{% trans 'Изменить' %}</a>
+            <ul class="summary-items">
+                {% for item in cart_items %}
+                    <li>
+                        <img src="{{ item.book.get_cover }}" alt="">
+                        <div class="name">{{ item.book.name }}<span>{{ item.quantity }} × {{ item.book.price|floatformat:"0g" }} {% trans 'сум' %}</span></div>
+                        <div class="sum">{{ item.get_total_price|floatformat:"0g" }} {% trans 'сум' %}</div>
+                    </li>
+                {% endfor %}
+            </ul>
+            <dl class="summary-rows" id="checkout-summary" data-subtotal="{{ subtotal|floatformat:0 }}"
+                data-free="{% trans 'Бесплатно' %}" data-currency="{% trans 'сум' %}">
+                <div>
+                    <dt>{% blocktrans with count=units %}Товары ({{ count }} шт.){% endblocktrans %}</dt>
+                    <dd>{{ subtotal|floatformat:"0g" }} {% trans 'сум' %}</dd>
                 </div>
-                <ul class="summary-items">
-                    {% for item in cart_items %}
-                        <li>
-                            <img src="{{ item.book.get_cover }}" alt="">
-                            <div class="name">{{ item.book.name }}<span>{{ item.quantity }} × {{ item.book.price }} сум</span>
-                            </div>
-                            <div class="sum">{{ item.get_total_price }} сум</div>
-                        </li>
-                    {% endfor %}
-                </ul>
-                <dl class="summary-rows">
-                    <div>
-                        <dt>{% blocktrans with cart_total=cart_items.count %}Товары ({{ cart_total }}
-                            шт.){% endblocktrans %}</dt>
-                        <dd>{{ subtotal }} сум</dd>
-                    </div>
-                    <div>
-                        <dt>Доставка</dt>
-                        {% if user.cart.total_price > 200000 %}
-                            <dd class="free">{% trans 'Бесплатно' %}</dd>
-                        {% else %}
-                            <dd>{{ delivery_cost }} сум</dd>
-                        {% endif %}
-                    </div>
-                    <div class="total">
-                        <dt>{% trans 'К оплате' %}</dt>
-                        <dd>{{ total }} сум</dd>
-                    </div>
-                </dl>
+                <div>
+                    <dt>{% trans 'Доставка' %}</dt>
+                    {% if delivery_cost %}
+                        <dd id="delivery-cost">{{ delivery_cost|floatformat:"0g" }} {% trans 'сум' %}</dd>
+                    {% else %}
+                        <dd id="delivery-cost" class="free">{% trans 'Бесплатно' %}</dd>
+                    {% endif %}
+                </div>
+                <div class="total">
+                    <dt>{% trans 'К оплате' %}</dt>
+                    <dd id="order-total">{{ total|floatformat:"0g" }} {% trans 'сум' %}</dd>
+                </div>
+            </dl>
 
-                <label class="checkbox" style="margin-top: 16px;">
-                    <input type="checkbox" name="agree" required>
-                    <span>Согласен с <a href="#">условиями покупки</a> и обработкой персональных данных</span>
-                </label>
-                <button type="submit" class="btn btn-primary">{% trans 'Подтвердить заказ' %}</button>
-                <a href="{% url 'cart:cart-page' %}" class="btn btn-ghost">Вернуться в корзину</a>
-            </aside>
-        </form>
-    </div>
+            <label class="checkbox{% if form.agree.errors %} has-error{% endif %}" style="margin-top: 16px;">
+                <input type="checkbox" name="agree" {% if form.agree.value %}checked{% endif %} required>
+                <span>{% trans 'Согласен с условиями покупки и обработкой персональных данных' %}</span>
+            </label>
+            {{ form.agree.errors }}
+            <button type="submit" class="btn btn-primary">{% trans 'Подтвердить заказ' %}</button>
+            <a href="{% url 'cart:cart-page' %}" class="btn btn-ghost">{% trans 'Вернуться в корзину' %}</a>
+        </aside>
+    </form>
+
+    <script>
+        // пересчёт доставки и итога при смене способа доставки (окончательную сумму считает сервер)
+        (function () {
+            const summary = document.getElementById('checkout-summary');
+            const costEl = document.getElementById('delivery-cost');
+            const totalEl = document.getElementById('order-total');
+            const subtotal = Number(summary.dataset.subtotal);
+            const fmt = (n) => n.toLocaleString('ru-RU').replace(/ /g, ' ') + ' ' + summary.dataset.currency;
+
+            document.querySelectorAll('input[name="delivery_method"]').forEach((radio) => {
+                radio.addEventListener('change', () => {
+                    const price = Number(radio.dataset.price);
+                    costEl.textContent = price ? fmt(price) : summary.dataset.free;
+                    costEl.classList.toggle('free', !price);
+                    totalEl.textContent = fmt(subtotal + price);
+                });
+            });
+        })();
+    </script>
 {% endblock %}

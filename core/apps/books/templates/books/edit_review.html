@@ -1,39 +1,30 @@
 {% extends 'base.html' %}
-{% load i18n books_tags %}
+{% load i18n %}
 
-{% block title %}
-    {% trans 'Изменение отзыва' %}
-{% endblock %}
+{% block title %}{% trans 'Редактирование отзыва' %}{% endblock %}
 
 {% block content %}
-    <nav class="breadcrumbs" aria-label="Навигация">
+    <nav class="breadcrumbs" aria-label="{% trans 'Навигация' %}">
         <a href="{% url 'books:home-page' %}">{% trans 'Каталог' %}</a><span aria-hidden="true">/</span>
-        <a href="{% url 'books:book-detail' slug=book.slug %}">{{ book.name }}</a><span aria-hidden="true">/</span>
+        <a href="{{ book.get_absolute_url }}">{{ book.name }}</a><span aria-hidden="true">/</span>
         <span>{% trans 'Редактирование отзыва' %}</span>
     </nav>
 
     <div class="auth" style="max-width: 560px; margin-top: 8px;">
         <h1>{% trans 'Редактировать отзыв' %}</h1>
-        <p class="lead">{{ book.name }}, {{ book.author }}</p>
+        <p class="lead">«{{ book.name }}», {{ book.author }}</p>
         <div class="panel">
-            <form method="post" action="#">
+            <form method="post" action="{% url 'books:edit-review' slug=book.slug review_id=review.id %}">
                 {% csrf_token %}
-                <div class="form-field">
+                <div class="form-field{% if form.rating.errors %} has-error{% endif %}">
                     <label>{% trans 'Оценка' %}</label>
-                    <fieldset class="star-input">
-                        <legend class="visually-hidden">{% trans 'Оценка' %}</legend>
-                        {% for i in 5|range_item %}
-                            <input type="radio" id="rating-{{ i }}" name="rating" value="{{ i }}" required {% if review.rating == i %}checked{% endif %}>
-                            <label for="rating-{{ i }}" title="{{ i }} из 5">★</label>
-                        {% endfor %}
-                    </fieldset>
+                    {% include 'books/components/_star_input.html' with current=review.rating %}
+                    {{ form.rating.errors }}
                 </div>
-                <div class="form-field ">  {% comment %}has-error{% endcomment %}
+                <div class="form-field{% if form.text.errors %} has-error{% endif %}">
                     <label for="id_text">{% trans 'Текст отзыва' %}</label>
-                    <textarea id="id_text" name="text" maxlength="2000" required>{{ review.text }}</textarea>
-                    {#                    <ul class="errorlist">#}
-                    {#                        <li>{% trans 'Отзыв должен быть не короче 20 символов.' %}</li>#}
-                    {#                    </ul>#}
+                    <textarea id="id_text" name="text" maxlength="2000" required>{{ form.text.value|default_if_none:'' }}</textarea>
+                    {{ form.text.errors }}
                 </div>
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary">{% trans 'Сохранить' %}</button>

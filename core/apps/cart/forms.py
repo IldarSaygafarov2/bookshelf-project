@@ -1,27 +1,26 @@
 from django import forms
 
+from .services import CITY_CHOICES, DELIVERY_METHOD_CHOICES, PAYMENT_METHOD_CHOICES
+
+
 class QuantityForm(forms.Form):
     quantity = forms.IntegerField(min_value=0)
 
 
-
 class CheckoutForm(forms.Form):
-    first_name = forms.CharField(max_length=150)
-    last_name = forms.CharField(max_length=150)
-    phone = forms.CharField(max_length=20)
+    # max_length совпадает с полями модели OrderDelivery, иначе PostgreSQL вернёт ошибку
+    first_name = forms.CharField(max_length=50)
+    last_name = forms.CharField(max_length=60)
+    phone = forms.CharField(max_length=15)
     email = forms.EmailField()
     delivery_method = forms.ChoiceField(
-        choices=[("courier", "Курьером по Ташкенту"), ("pickup", "Самовывоз"), ("post", "Почтой")],
-        widget=forms.RadioSelect, initial="courier",
+        choices=DELIVERY_METHOD_CHOICES, widget=forms.RadioSelect, initial="courier",
     )
-    city = forms.ChoiceField(choices=[("tashkent", "Ташкент"), ("samarkand", "Самарканд"),
-                                      ("bukhara", "Бухара"), ("namangan", "Наманган"),
-                                      ("andijan", "Андижан"), ("fergana", "Фергана"), ("nukus", "Нукус")])
-    address = forms.CharField(max_length=255, required=False)
+    city = forms.ChoiceField(choices=CITY_CHOICES)
+    address = forms.CharField(max_length=100, required=False)
     comment = forms.CharField(widget=forms.Textarea, required=False, max_length=500)
     payment_method = forms.ChoiceField(
-        choices=[("on_delivery", "При получении"), ("card", "Картой онлайн")],
-        widget=forms.RadioSelect, initial="on_delivery",
+        choices=PAYMENT_METHOD_CHOICES, widget=forms.RadioSelect, initial="on_delivery",
     )
     agree = forms.BooleanField(required=True)
 

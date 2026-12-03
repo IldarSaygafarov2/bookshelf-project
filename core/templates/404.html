@@ -1,16 +1,15 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
-{% block title %}
-Страница не найдена
-{% endblock %}
+{% block title %}{% trans 'Страница не найдена' %}{% endblock %}
 
 {% block content %}
 <div class="center-box">
     <div class="big">404</div>
-    <h1>Страница не найдена</h1>
-    <p class="muted">Возможно, книгу убрали из каталога или в ссылке опечатка.</p>
+    <h1>{% trans 'Страница не найдена' %}</h1>
+    <p class="muted">{% trans 'Возможно, книгу убрали из каталога или в ссылке опечатка.' %}</p>
     <div class="form-actions">
-        <a href="{% url 'books:home-page' %}" class="btn btn-primary">В каталог</a>
+        <a href="{% url 'books:home-page' %}" class="btn btn-primary">{% trans 'В каталог' %}</a>
     </div>
 </div>
 {% endblock %}

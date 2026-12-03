@@ -7,50 +7,43 @@
         <a href="{% url 'books:home-page' %}" class="logo"><span class="logo-mark">B</span>BookShelf</a>
 
         <form class="header-search" action="{% url 'books:home-page' %}" method="get" role="search">
+            {% if request.GET.category %}<input type="hidden" name="category" value="{{ request.GET.category }}">{% endif %}
+            {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}">{% endif %}
             <label for="q" class="visually-hidden">{% trans 'Поиск' %}</label>
-            <input id="q" type="search" name="q" placeholder="Название или автор">
+            <input id="q" type="search" name="q" value="{{ request.GET.q }}" placeholder="{% trans 'Название или автор' %}">
             <button type="submit">{% trans 'Найти' %}</button>
         </form>
 
-        <nav class="header-nav" aria-label="Основная навигация">
+        <nav class="header-nav" aria-label="{% trans 'Основная навигация' %}">
             <a href="{% url 'books:home-page' %}" class="hide-sm">{% trans 'Каталог' %}</a>
 
             {% if user.is_authenticated %}
-                <a href="{% url 'cart:cart-page' %}" class="cart-link" title="Корзина (оформляется через API)">{% trans 'Корзина' %} <span
-                        class="cart-count">{{ cart_total }}</span></a>
-                <a href="{% url 'users:profile-page' %}" class="user-chip">
-                    <img src="{{ user.get_avatar }}" alt="{{ request.user.username }}">
-                    <span class="hide-sm">
-                    {% if user.first_name %}
-                        {{ user.first_name }}
-                    {% else %}
-                        {{ user.username }}
-                    {% endif %}
-                </span>
-                </a>
+            <a href="{% url 'cart:cart-page' %}" class="cart-link">
+                {% trans 'Корзина' %}{% if cart_total %} <span class="cart-count">{{ cart_total }}</span>{% endif %}</a>
+            <a href="{% url 'users:profile-page' %}" class="user-chip">
+                <img src="{{ user.get_avatar }}" alt="">
+                <span class="hide-sm">{% firstof user.first_name user.username %}</span>
+            </a>
+            <form method="post" action="{% url 'users:logout-user' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn-link">{% trans 'Выйти' %}</button>
+            </form>
+            {% else %}
+            <a href="{% url 'users:login-page' %}" class="btn-link">{% trans 'Войти' %}</a>
             {% endif %}
 
-            {% if not user.is_authenticated %}
-                <a href="{% url 'users:login-page' %}" class="btn-link">{% trans 'Войти' %}</a>
-            {% else %}
-                <form method="post" action="{% url 'users:logout-user' %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn-link">{% trans 'Выйти' %}</button>
-                </form>
-            {% endif %}
             <form action="{% url 'set_language' %}" method="post">{% csrf_token %}
-                <input name="next" type="hidden" value="{{ redirect_to }}">
-                <select name="language" class="languages" onchange="this.form.submit()">
+                <input name="next" type="hidden" value="{{ request.get_full_path }}">
+                <select name="language" class="languages" onchange="this.form.submit()" aria-label="{% trans 'Язык' %}">
                     {% get_available_languages as LANGUAGES %}
                     {% get_language_info_list for LANGUAGES as languages %}
                     {% for language in languages %}
-                        <option value="{{ language.code }}" {% if language.code == current_lang %}
-                                selected{% endif %}>
-                            {{ language.code|upper }}
-                        </option>
+                    <option value="{{ language.code }}" {% if language.code == current_lang %}selected{% endif %}>
+                        {{ language.code|upper }}
+                    </option>
                     {% endfor %}
                 </select>
-                <input type="submit" value="Go" style="display: none;">
+                <noscript><button type="submit" class="btn-link">OK</button></noscript>
             </form>
         </nav>
     </div>

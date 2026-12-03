@@ -1,0 +1,8 @@
+{% load i18n books_tags %}
+<fieldset class="star-input">
+    <legend class="visually-hidden">{% trans 'Оценка' %}</legend>
+    {% for i in 5|range_item reversed %}
+        <input type="radio" id="rating-{{ i }}" name="rating" value="{{ i }}" required {% if current == i %}checked{% endif %}>
+        <label for="rating-{{ i }}" title="{% blocktrans %}{{ i }} из 5{% endblocktrans %}">★</label>
+    {% endfor %}
+</fieldset>

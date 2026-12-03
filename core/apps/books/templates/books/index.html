@@ -1,26 +1,28 @@
 {% extends 'base.html' %}
 {% load books_tags i18n %}
 
-{% block title %}
-    {% trans 'Каталог' %}
-{% endblock %}
+{% block title %}{% trans 'Каталог' %}{% endblock %}
 
 {% block content %}
     {% get_categories as categories %}
     <div class="page-head">
         <div>
-            <h1>{% trans 'Каталог' %}</h1>
-            <p class="muted">
-                {% blocktrans with books_total=total_books %}Найдено {{ books_total }} книги{% endblocktrans %}
-            </p>
+            <h1>{% if filters.q %}{% blocktrans with q=filters.q %}Поиск: «{{ q }}»{% endblocktrans %}{% else %}{% trans 'Каталог' %}{% endif %}</h1>
+            <p class="muted">{% blocktrans with count=found_books %}Найдено книг: {{ count }}{% endblocktrans %}</p>
         </div>
+
         <form class="toolbar" method="get" action="{% url 'books:home-page' %}">
+            {% if filters.q %}<input type="hidden" name="q" value="{{ filters.q }}">{% endif %}
+            {% if filters.category %}<input type="hidden" name="category" value="{{ filters.category }}">{% endif %}
+            {% if filters.price_min is not None %}<input type="hidden" name="price_min" value="{{ filters.price_min }}">{% endif %}
+            {% if filters.price_max is not None %}<input type="hidden" name="price_max" value="{{ filters.price_max }}">{% endif %}
+            {% if filters.in_stock %}<input type="hidden" name="in_stock" value="1">{% endif %}
+
             <label for="sort">{% trans 'Сортировка' %}</label>
             <select id="sort" name="sort" onchange="this.form.submit()">
-                <option value="-created_at" {% if '-created_at' == request.GET.sort %}selected{% endif %}>{% trans 'Сначала новые' %}</option>
-                <option value="price" {% if 'price' == request.GET.sort %}selected{% endif %}>{% trans 'Сначала дешёвые' %}</option>
-                <option value="-price" {% if '-price' == request.GET.sort %}selected{% endif %}>{% trans 'Сначала дорогие' %}</option>
-                <option value="-rating__avg" {% if '-rating__avg' == request.GET.sort %}selected{% endif %}>{% trans 'По рейтингу' %}</option>
+                {% for value, label in sort_choices %}
+                    <option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
             </select>
             <noscript>
                 <button class="btn btn-ghost btn-sm" type="submit">OK</button>
@@ -33,59 +35,78 @@
             <h2>{% trans 'Категории' %}</h2>
             <ul>
                 <li>
-                    <a href="{% url 'books:home-page' %}"
-                       class="{% if 'category' not in request.GET %}active{% endif %}"><span>{% trans 'Все книги' %}</span>
-                        <span class="count">{{ total_books|default:'0' }}</span>
+                    <a href="{% querystring category=None page=None %}" class="{% if not filters.category %}active{% endif %}">
+                        <span>{% trans 'Все книги' %}</span>
+                        <span class="count">{{ all_books_count }}</span>
                     </a>
                 </li>
                 {% for category in categories %}
                     <li>
-                        <a href="{% url 'books:home-page' %}?category={{ category.slug }}"><span>{{ category.name }}</span>
+                        <a href="{% querystring category=category.slug page=None %}"
+                           class="{% if filters.category == category.slug %}active{% endif %}">
+                            <span>{{ category.name }}</span>
                             <span class="count">{{ category.total_books }}</span>
                         </a>
                     </li>
                 {% endfor %}
             </ul>
 
+            {# Фильтры: категория, поиск и сортировка сохраняются скрытыми полями #}
             <h2>{% trans 'Фильтры' %}</h2>
             <form class="filter-form" method="get" action="{% url 'books:home-page' %}">
+                {% if filters.q %}<input type="hidden" name="q" value="{{ filters.q }}">{% endif %}
+                {% if filters.category %}<input type="hidden" name="category" value="{{ filters.category }}">{% endif %}
+                <input type="hidden" name="sort" value="{{ sort }}">
+
                 <label>{% trans 'Цена, сум' %}</label>
                 <div class="price-range">
                     <input type="number" name="price_min" placeholder="{% trans 'от' %}" min="0" step="1000"
-                           aria-label="{% trans 'Цена от' %}">
+                           value="{{ filters.price_min|default_if_none:'' }}" aria-label="{% trans 'Цена от' %}">
                     <input type="number" name="price_max" placeholder="{% trans 'до' %}" min="0" step="1000"
-                           aria-label="{% trans 'Цена до' %}">
+                           value="{{ filters.price_max|default_if_none:'' }}" aria-label="{% trans 'Цена до' %}">
                 </div>
-                <label class="check"><input type="checkbox" name="in_stock" value="1"> {% trans 'Только в наличии' %}
+                <label class="check">
+                    <input type="checkbox" name="in_stock" value="1" {% if filters.in_stock %}checked{% endif %}>
+                    {% trans 'Только в наличии' %}
                 </label>
                 <button type="submit" class="btn btn-primary btn-sm">{% trans 'Применить' %}</button>
-                <a href="{% url 'books:home-page' %}" class="btn btn-ghost btn-sm">{% trans 'Сбросить' %}</a>
+                <a href="{% querystring price_min=None price_max=None in_stock=None q=None page=None %}"
+                   class="btn btn-ghost btn-sm">{% trans 'Сбросить' %}</a>
             </form>
         </aside>
 
         <section>
-            <div class="book-grid">
-                {% for book in books %}
-                    <article class="book-card">
-                        <a href="{{ book.get_absolute_url }}" class="cover">
-                            <img src="{{ book.get_cover }}" alt="{% trans 'Обложка' %}: {{ book.name }}" loading="lazy">
-                        </a>
-                        <div class="body">
-                            <a href="{{ book.get_absolute_url }}" class="title">{{ book.name }}</a>
-                            <span class="author">{{ book.author }}</span>
-                            <span class="rating"><span class="stars" aria-hidden="true">
-                                <span class="stars-fill" style="width: 96%"></span>
-                            </span>
-                                <span class="visually-hidden">Рейтинг {{ book.get_avg_rating }} из 5</span>
-                        {{ book.get_avg_rating|floatformat }} ·
-                                {{ book.reviews.count }}</span>
-                            <div class="meta"><span class="price">{{ book.price }} сум</span></div>
-                        </div>
-                    </article>
-                {% endfor %}
-            </div>
-
-            {% include './components/_pagination.html' %}
+            {% if books %}
+                <div class="book-grid">
+                    {% for book in books %}
+                        <article class="book-card">
+                            <a href="{{ book.get_absolute_url }}" class="cover">
+                                <img src="{{ book.get_cover }}" alt="{% trans 'Обложка' %}: {{ book.name }}" loading="lazy">
+                                {% if book.stock == 0 %}<span class="badge badge-out">{% trans 'Нет в наличии' %}</span>{% endif %}
+                            </a>
+                            <div class="body">
+                                <a href="{{ book.get_absolute_url }}" class="title">{{ book.name }}</a>
+                                <span class="author">{{ book.author }}</span>
+                                <span class="rating">
+                                    <span class="stars" aria-hidden="true">
+                                        <span class="stars-fill" style="width: {% widthratio book.avg_rating 5 100 %}%"></span>
+                                    </span>
+                                    <span class="visually-hidden">{% blocktrans with rating=book.get_avg_rating %}Рейтинг {{ rating }} из 5{% endblocktrans %}</span>
+                                    {{ book.get_avg_rating|floatformat }} · {{ book.reviews_count }}
+                                </span>
+                                <div class="meta"><span class="price">{{ book.price|floatformat:"0g" }} {% trans 'сум' %}</span></div>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+                {% include 'books/components/_pagination.html' %}
+            {% else %}
+                <div class="empty">
+                    <h2>{% trans 'Ничего не найдено' %}</h2>
+                    <p class="muted">{% trans 'Попробуйте изменить фильтры или поисковый запрос.' %}</p>
+                    <a href="{% url 'books:home-page' %}" class="btn btn-outline">{% trans 'Сбросить всё' %}</a>
+                </div>
+            {% endif %}
         </section>
     </div>
 {% endblock %}

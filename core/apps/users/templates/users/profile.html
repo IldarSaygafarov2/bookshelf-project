@@ -1,30 +1,24 @@
 {% extends 'base.html' %}
 {% load i18n %}
 
-
-{% block title %}
-    {% trans 'Профиль' %}
-{% endblock %}
+{% block title %}{% trans 'Профиль' %}{% endblock %}
 
 {% block content %}
-    <ul class="messages">
-        <li class="message success">{% trans 'Профиль сохранён.' %}</li>
-    </ul>
     <div class="profile">
         <aside class="panel profile-card">
             <img src="{{ user.get_avatar }}" alt="{% trans 'Аватар' %}">
-            <div class="name">{% if user.get_full_name %}{{ user.get_full_name }}{% else %}-{% endif %}</div>
+            <div class="name">{% firstof user.get_full_name user.username %}</div>
             <div class="muted">@{{ user.username }}</div>
             <dl>
                 <dt>Email</dt>
-                <dd>{{ user.email }}</dd>
+                <dd>{{ user.email|default:'—' }}</dd>
                 <dt>{% trans 'Телефон' %}</dt>
-                <dd>{% if user.phone %}{{ user.phone }}{% else %}-{% endif %}</dd>
+                <dd>{{ user.phone|default:'—' }}</dd>
                 <dt>{% trans 'С нами с' %}</dt>
-                <dd>{{ user.date_joined|date:"M Y" }}</dd>
+                <dd>{{ user.date_joined|date:"F Y" }}</dd>
             </dl>
             <ul class="profile-nav">
-                <li><a href="#edit" class="active">{% trans 'Профиль' %}</a></li>
+                <li><a href="#edit">{% trans 'Профиль' %}</a></li>
                 <li><a href="#reviews">{% trans 'Мои отзывы' %}</a></li>
                 <li><a href="#orders">{% trans 'Мои заказы' %}</a></li>
             </ul>
@@ -33,21 +27,23 @@
         <div>
             <section id="edit" class="panel">
                 <h2>{% trans 'Редактировать профиль' %}</h2>
-                <form method="post" enctype="multipart/form-data">
+                <form method="post" action="{% url 'users:profile-page' %}" enctype="multipart/form-data">
                     {% csrf_token %}
-                    <div class="form-field">
-                        <label for="id_avatar">{% trans 'Аватар' %}</label>
+                    <div class="form-field{% if form.avatar.errors %} has-error{% endif %}">
+                        <label for="{{ form.avatar.id_for_label }}">{% trans 'Аватар' %}</label>
                         <div class="avatar-field">
                             <img src="{{ user.get_avatar }}" alt="">
                             {{ form.avatar }}
                         </div>
+                        {{ form.avatar.errors }}
                     </div>
                     <div class="form-grid">
                         {% for field in form %}
-                            {% if not field.name == 'avatar' %}
-                                <div class="form-field">
+                            {% if field.name != 'avatar' %}
+                                <div class="form-field{% if field.errors %} has-error{% endif %}">
                                     {{ field.label_tag }}
                                     {{ field }}
+                                    {{ field.errors }}
                                 </div>
                             {% endif %}
                         {% endfor %}
@@ -59,15 +55,15 @@
             <section id="reviews" class="panel">
                 <h2>{% trans 'Мои отзывы' %}</h2>
                 <ul class="my-reviews">
-                    {% for review in user.reviews.all %}
+                    {% for review in reviews %}
                         <li>
                             <div class="top">
                                 <a href="{{ review.book.get_absolute_url }}"><strong>{{ review.book.name }}</strong></a>
                                 <span class="stars" aria-hidden="true">
-                                    <span class="stars-fill" style="width: 100%"></span>
+                                    <span class="stars-fill" style="width: {% widthratio review.rating 5 100 %}%"></span>
                                 </span>
-                                <span class="visually-hidden">Рейтинг {{ review.rating }} из 5</span>
-                                <span class="muted">{{ review.created_at|date:"d M Y" }}</span> {% comment %}19 ноября 2026{% endcomment %}
+                                <span class="visually-hidden">{% blocktrans with rating=review.rating %}Рейтинг {{ rating }} из 5{% endblocktrans %}</span>
+                                <span class="muted">{{ review.created_at|date:"j E Y" }}</span>
                             </div>
                             <p>{{ review.text }}</p>
                             <div class="review-actions">
@@ -76,52 +72,53 @@
                             </div>
                         </li>
                     {% empty %}
-                        <h5>{% trans 'Нет отзывов' %}</h5>
+                        <li class="muted">{% trans 'Нет отзывов' %}</li>
                     {% endfor %}
                 </ul>
             </section>
 
             <section id="orders" class="panel">
                 <h2>{% trans 'Мои заказы' %}</h2>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                        <tr>
-                            <th>{% trans 'Заказ' %}</th>
-                            <th>{% trans 'Состав' %}</th>
-                            <th>{% trans 'Статус' %}</th>
-                            <th class="num">{% trans 'Сумма' %}</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {% for order in user.orders.all %}
+                {% if orders %}
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
                             <tr>
-                            {% comment %}20 ноября 2026{% endcomment %}
-                                <td><strong>№{{ order.id }}</strong><br><span class="muted">{{ order.created_at|date:"d M Y" }}</span></td>
-                                <td>
-                                    <ul class="order-items">
-                                        {% for order_item in order.order_items.all %}
-                                            <li>{{ order_item.book.name }} × {{ order_item.quantity }}</li>
-                                        {% endfor %}
-                                    </ul>
-                                </td>
-                                <td><span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span>
-                                </td>
-                                {% if order.status == "new" %}
-                                    {% comment %}{% endcomment %}
-                                    <form method="post" action="{% url 'cart:order_cancel' order.pk %}"
-                                          style="margin-top: 6px;">
-                                        {% csrf_token %}
-                                        <button type="submit" class="btn-link" style="font-size: .875rem;">{% trans 'Отменить' %}
-                                        </button>
-                                    </form>
-                                {% endif %}
-                                <td class="num">{{ order.total }} сум</td>
+                                <th>{% trans 'Заказ' %}</th>
+                                <th>{% trans 'Состав' %}</th>
+                                <th>{% trans 'Статус' %}</th>
+                                <th class="num">{% trans 'Сумма' %}</th>
                             </tr>
-                        {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+                            </thead>
+                            <tbody>
+                            {% for order in orders %}
+                                <tr>
+                                    <td><strong>№{{ order.id }}</strong><br><span class="muted">{{ order.created_at|date:"j E Y" }}</span></td>
+                                    <td>
+                                        <ul class="order-items">
+                                            {% for order_item in order.order_items.all %}
+                                                <li>{{ order_item.title }} × {{ order_item.quantity }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span>
+                                        {% if order.status == "new" %}
+                                            <form method="post" action="{% url 'cart:order_cancel' order.pk %}" style="margin-top: 6px;">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn-link" style="font-size: .875rem;">{% trans 'Отменить' %}</button>
+                                            </form>
+                                        {% endif %}
+                                    </td>
+                                    <td class="num">{{ order.total|floatformat:"0g" }} {% trans 'сум' %}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="muted">{% trans 'Заказов пока нет.' %} <a href="{% url 'books:home-page' %}">{% trans 'Перейти в каталог' %}</a></p>
+                {% endif %}
             </section>
         </div>
     </div>

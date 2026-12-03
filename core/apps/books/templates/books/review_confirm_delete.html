@@ -1,16 +1,13 @@
 {% extends 'base.html' %}
 {% load i18n %}
 
-{% block title %}
-{% trans 'Удаление отзыва' %}
-{% endblock %}
+{% block title %}{% trans 'Удаление отзыва' %}{% endblock %}
 
 {% block content %}
-
 <div class="center-box">
     <h1>{% trans 'Удалить отзыв?' %}</h1>
     <p class="muted">{% blocktrans with book_name=book.name %}Отзыв на книгу «{{ book_name }}» будет удалён без возможности восстановления.{% endblocktrans %}</p>
-    <form method="post" action="#">
+    <form method="post" action="{% url 'books:delete-review' slug=book.slug review_id=review.id %}">
         {% csrf_token %}
         <div class="form-actions">
             <button type="submit" class="btn btn-danger">{% trans 'Удалить' %}</button>

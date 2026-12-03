@@ -8,36 +8,29 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>
-        {% block title %}
-            Каталог — BookShelf
-        {% endblock %}
-    </title>
+    <title>{% block title %}{% trans 'Каталог' %}{% endblock %} — BookShelf</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'css/cart.css' %}">
 </head>
 
 <body>
-{% include 'components/_header.html' %}
+    {% include 'components/_header.html' %}
 
-<main>
-    <div class="container">
-        {% if messages %}
+    <main>
+        <div class="container">
+            {% if messages %}
             <ul class="messages">
                 {% for message in messages %}
-                    <li{% if message.tags %} class="message {{ message.tags }}"{% endif %}>{{ message }}</li>
+                <li class="message {{ message.tags }}">{{ message }}</li>
                 {% endfor %}
             </ul>
-        {% endif %}
-        {% block content %}
+            {% endif %}
 
-        {% endblock %}
-    </div>
-</main>
+            {% block content %}{% endblock %}
+        </div>
+    </main>
 
-
-{% include 'components/_footer.html' %}
-
+    {% include 'components/_footer.html' %}
 </body>
 
 </html>

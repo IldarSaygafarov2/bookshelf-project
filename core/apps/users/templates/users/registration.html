@@ -1,39 +1,31 @@
 {% extends 'base.html' %}
 {% load i18n %}
 
-
-{% block title %}
-    Создать аккаунт
-{% endblock %}
+{% block title %}{% trans 'Создать аккаунт' %}{% endblock %}
 
 {% block content %}
     <div class="auth">
         <h1>{% trans 'Регистрация' %}</h1>
         <p class="lead">{% trans 'Отзывы, история заказов и личный кабинет' %}</p>
         <div class="panel">
-            <form method="post" action="#">
+            <form method="post" action="{% url 'users:registration-page' %}">
                 {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <ul class="errorlist nonfield">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+                {% endif %}
                 {% for field in form %}
-                    <div class="form-field">
+                    <div class="form-field{% if field.errors %} has-error{% endif %}">
                         <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                         {{ field }}
                         {% if field.help_text %}
                             <span class="helptext">{{ field.help_text }}</span>
                         {% endif %}
-                        {#                        <ul class="errorlist">#}
-                        {#                            <li>Пользователь с таким именем уже существует.</li>#}
-                        {#                        </ul>#}
-                        {#                        {% if field.name == 'email' %}#}
-                        {#                             <span class="helptext">{% trans 'На него придёт подтверждение заказа.' %}</span>#}
-                        {#                        {% elif field.name == 'password1' %}#}
-                        {#                            <span class="helptext">{% trans 'Не меньше 8 символов, не только цифры.' %}</span>#}
-                        {#                        {% endif %}#}
+                        {{ field.errors }}
                     </div>
                 {% endfor %}
                 <button type="submit" class="btn btn-primary">{% trans 'Создать аккаунт' %}</button>
             </form>
         </div>
-        <p class="switch">{% trans 'Уже есть аккаунт?' %} <a href="{% url 'users:login-page' %}">{% trans 'Войти' %}</a>
-        </p>
+        <p class="switch">{% trans 'Уже есть аккаунт?' %} <a href="{% url 'users:login-page' %}">{% trans 'Войти' %}</a></p>
     </div>
 {% endblock %}
