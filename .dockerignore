@@ -1,8 +1,11 @@
 .venv/
 venv/
 env/
-media/
-__pycache__/
-*.pyc
+.git/
+.idea/
+.vscode/
+**/__pycache__/
+**/*.pyc
 .env
 *.sqlite3
+core/staticfiles/

@@ -36,7 +36,7 @@ PAYMENT_METHOD_CHOICES = [
 
 
 class OrderError(Exception):
-    """Заказ нельзя оформить или отменить"""
+    """Заказ нельзя оформить или отменить — текст показываем пользователю."""
 
 
 def calc_delivery(method, subtotal):
@@ -44,10 +44,8 @@ def calc_delivery(method, subtotal):
         return 0
     return DELIVERY_PRICES[method]
 
-
 class OutOfStock(Exception):
     pass
-
 
 @transaction.atomic
 def place_order(user, data):
@@ -61,13 +59,9 @@ def place_order(user, data):
 
     for item in items:
         if item.book.stock < item.quantity:
-            raise OrderError(
-                _("«%(name)s»: в наличии только %(stock)s шт.")
-                % {
-                    "name": item.book.name,
-                    "stock": item.book.stock,
-                }
-            )
+            raise OrderError(_("«%(name)s»: в наличии только %(stock)s шт.") % {
+                "name": item.book.name, "stock": item.book.stock,
+            })
 
     subtotal = sum(i.book.price * i.quantity for i in items)
     delivery_price = calc_delivery(data["delivery_method"], subtotal)
@@ -89,18 +83,11 @@ def place_order(user, data):
         address=data.get("address", ""),
         comment=data.get("comment", ""),
     )
-    OrderItem.objects.bulk_create(
-        [
-            OrderItem(
-                order=order,
-                book=i.book,
-                title=i.book.name,
-                price=i.book.price,
-                quantity=i.quantity,
-            )
-            for i in items
-        ]
-    )
+    OrderItem.objects.bulk_create([
+        OrderItem(order=order, book=i.book, title=i.book.name,
+                  price=i.book.price, quantity=i.quantity)
+        for i in items
+    ])
     for i in items:
         Book.objects.filter(pk=i.book_id).update(stock=F("stock") - i.quantity)
 

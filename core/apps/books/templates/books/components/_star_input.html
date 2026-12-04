@@ -1,4 +1,5 @@
 {% load i18n books_tags %}
+{# Звёзды выводятся от 5 к 1: CSS (.star-input, row-reverse) подсвечивает выбранную и все левее #}
 <fieldset class="star-input">
     <legend class="visually-hidden">{% trans 'Оценка' %}</legend>
     {% for i in 5|range_item reversed %}

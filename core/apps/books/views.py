@@ -14,13 +14,12 @@ BOOKS_PER_PAGE = 12
 
 
 def active_books():
+    """Активные книги со средним рейтингом и числом отзывов — одним запросом."""
     return (
         Book.objects.filter(is_active=True)
         .select_related("category")
         .annotate(
-            avg_rating=Coalesce(
-                Avg("reviews__rating"), Value(0.0), output_field=FloatField()
-            ),
+            avg_rating=Coalesce(Avg("reviews__rating"), Value(0.0), output_field=FloatField()),
             reviews_count=Count("reviews"),
         )
     )
@@ -28,7 +27,7 @@ def active_books():
 
 def show_home_page(request):
     form = BookFilterForm(request.GET)
-    form.is_valid()
+    form.is_valid()  # неверные значения (например, price_min=abc) просто не попадут в cleaned_data
     filters = form.cleaned_data
 
     books = active_books()
@@ -97,6 +96,7 @@ def make_review(request, slug):
 
 @login_required(login_url="users:login-page")
 def edit_review_page(request, slug, review_id):
+    # чужой отзыв не найдётся — 404
     review = get_object_or_404(Review, pk=review_id, book__slug=slug, user=request.user)
     form = ReviewForm(request.POST or None, instance=review)
 

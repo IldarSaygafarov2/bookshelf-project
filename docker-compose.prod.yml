@@ -1,0 +1,61 @@
+# Продакшен: nginx на сервере → gunicorn (Django в Docker) → PostgreSQL (Docker)
+#
+# nginx в этот файл не входит: используется nginx, установленный на сервере.
+# Его конфиг — deploy/nginx/bookshelf.conf.
+#
+# Запуск на сервере:
+#   docker compose -f docker-compose.prod.yml up -d --build
+# Логи:
+#   docker compose -f docker-compose.prod.yml logs -f web_app
+# Создать администратора:
+#   docker compose -f docker-compose.prod.yml exec web_app python manage.py createsuperuser
+#
+# Для разработки по-прежнему используется docker-compose.yml (runserver, код монтируется с диска).
+
+services:
+  web_app:
+    container_name: web_prod_c
+    build: .
+    env_file: .env
+    # перед стартом: миграции и сбор статики в core/staticfiles (её отдаёт nginx сервера)
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py collectstatic --noinput &&
+             exec gunicorn core.project_settings.wsgi:application
+             --bind 0.0.0.0:8000
+             --workers 3
+             --timeout 60
+             --access-logfile -"
+    volumes:
+      # обычные папки проекта на сервере, чтобы nginx сервера мог отдавать файлы напрямую
+      - ./core/staticfiles:/app/core/staticfiles
+      - ./core/media:/app/core/media
+    ports:
+      # только для localhost: снаружи gunicorn недоступен, к нему ходит лишь nginx сервера
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      bookshelf_pg:
+        condition: service_healthy
+    restart: unless-stopped
+
+  bookshelf_pg:
+    image: postgres:16-alpine
+    container_name: bookshelf_pg_prod_c
+    env_file: .env
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    # порт 5432 наружу не публикуется: приложение ходит в базу по сети Docker (bookshelf_pg:5432)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  db_data:

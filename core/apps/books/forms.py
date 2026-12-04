@@ -10,6 +10,7 @@ SORT_CHOICES = [
     ("-rating", _("По рейтингу")),
 ]
 
+# значение из GET → поле для order_by (белый список, чужие значения не попадут в запрос)
 SORT_FIELDS = {
     "-created_at": "-created_at",
     "price": "price",
@@ -19,6 +20,7 @@ SORT_FIELDS = {
 
 
 class BookFilterForm(forms.Form):
+    """Все параметры каталога из GET-запроса: поиск, категория, цена, наличие, сортировка."""
 
     q = forms.CharField(required=False, max_length=100)
     category = forms.SlugField(required=False)

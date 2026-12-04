@@ -11,6 +11,7 @@
             <p class="muted">{% blocktrans with count=found_books %}Найдено книг: {{ count }}{% endblocktrans %}</p>
         </div>
 
+        {# Сортировка: остальные параметры уходят скрытыми полями, страница сбрасывается на первую #}
         <form class="toolbar" method="get" action="{% url 'books:home-page' %}">
             {% if filters.q %}<input type="hidden" name="q" value="{{ filters.q }}">{% endif %}
             {% if filters.category %}<input type="hidden" name="category" value="{{ filters.category }}">{% endif %}

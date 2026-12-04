@@ -1,4 +1,5 @@
 {% load i18n %}
+{# {% querystring page=N %} сохраняет в ссылке все текущие параметры: q, category, фильтры и sort #}
 {% if books.has_other_pages %}
     <nav aria-label="{% trans 'Страницы' %}">
         <ul class="pagination">

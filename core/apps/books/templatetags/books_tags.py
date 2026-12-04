@@ -9,8 +9,8 @@ register = Library()
 @register.simple_tag
 def get_categories():
     return Category.objects.annotate(
-        total_books=Count("books", filter=Q(books__is_active=True))
-    ).order_by("name")
+        total_books=Count('books', filter=Q(books__is_active=True))
+    ).order_by('name')
 
 
 @register.filter
