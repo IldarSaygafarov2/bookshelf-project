@@ -18,14 +18,11 @@ services:
     build: .
     env_file: .env
     # перед стартом: миграции и сбор статики в core/staticfiles (её отдаёт nginx сервера)
-    command: >
-      sh -c "python manage.py migrate --noinput &&
-             python manage.py collectstatic --noinput &&
-             exec gunicorn core.project_settings.wsgi:application
-             --bind 0.0.0.0:8000
-             --workers 3
-             --timeout 60
-             --access-logfile -"
+    command:
+      - sh
+      - -c
+      - >-
+        python manage.py migrate --noinput && python manage.py collectstatic --noinput && exec gunicorn core.project_settings.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 60 --access-logfile -
     volumes:
       # обычные папки проекта на сервере, чтобы nginx сервера мог отдавать файлы напрямую
       - ./core/staticfiles:/app/core/staticfiles
@@ -50,7 +47,7 @@ services:
       - db_data:/var/lib/postgresql/data
     # порт 5432 наружу не публикуется: приложение ходит в базу по сети Docker (bookshelf_pg:5432)
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
       interval: 5s
       timeout: 5s
       retries: 10
